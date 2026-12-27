@@ -17,7 +17,7 @@
 | `privacy/`、`terms/`、`copyright/`、`accessibility/`、`colophon/` | 隐私、条款、版权、无障碍、制作说明 |
 | `.nojekyll` | 给 GitHub Pages 用：让 `_next/` 这类下划线目录不被 Jekyll 忽略 |
 | `.gitignore`、`.gitattributes` | 仓库卫生：忽略系统垃圾/日志/压缩包；二进制文件不改行 |
-| `vercel.json` | Vercel 缓存头：`_next/static`/`draco` 一年 immutable；models/media/audio/content 长缓存；与 Cloudflare 叠加 |
+| `vercel.json` | 缓存头配置（`_next/static`/`draco` 一年 immutable；models/media/audio/content 长缓存）。实测 Vercel 静态项目对静态文件仍返回默认 `max-age=0`，实际边缘缓存由 Cloudflare HIT 承担；浏览器长缓存可在 Cloudflare Cache Rules 配 |
 
 **没有放进仓库的**：源码工程、Blender 源文件、参考资料、剪辑素材、源音频、宣传片工程。  
 这些是内部制作资产，见另一份交付包；本仓库只放上线需要的静态文件。
@@ -65,10 +65,10 @@ python -m http.server 8080
 - **模型压缩 80%+**：17 个 GLB 用 Draco 压缩，24.2 MB → **4.63 MB**（`wu.glb` 8.43→1.90 MB，`guga.glb` 5.43→1.08 MB，15 件发明合计约 1.65 MB）；解码器放在 `draco/` 自托管。首次初始加载不再拉 8.6 MB 的 `wu.glb`。
 - **图片瘦身**：`room.jpg` 698 KB → `room.webp` **61 KB**；108 张封面 6.81 MB → **2.82 MB**（720px WebP）；首屏只加载当前可见的封面。
 - **自适应画质**：低端/省流量设备降低 3D DPR（1.05）、关抗锯齿、减少灯光数量、跳过邻居模型/第二角色预热与 `compileAsync`；桌面保持 DPR 1.45 与完整灯光；Inventions 在弱网下不预取相邻 15 件模型，按需加载仍可用。
-- **缓存**：`_next/static`、`draco` 一年 immutable；models 30 天、media 7 天、audio 7 天、content 1 天，带 stale-while-revalidate；Cloudflare 与浏览器都受益。模型/封面 URL 已带新版本查询串，避免旧缓存。
+- **缓存**：部署后 Cloudflare 对模型/封面/JS 命中 `HIT`；模型、封面、room 的 URL 都换了版本查询串，避免继续供旧的大文件。`vercel.json` 写了缓存头，但 Vercel 静态项目实测仍返回 `max-age=0`（见 `PERF.md` 的说明），浏览器长缓存可在 Cloudflare Cache Rules 二次配置。
 - **预取修正**：`/resume` 与法律页关闭 Next 预取，避免静态导出请求不存在的 `.txt` 造成 404。
-- **首屏体积**：移动模拟下从约 **10.6 MB → 1.42 MB**；TBT 1.89 s → 70 ms；移动 Lighthouse 分数从 36 提升（部署后实测数字见 `qa/perf/` 与 `PERF-优化说明.md`）。
-- 详细前后对比、改动清单、未做项见交付包根目录 `PERF-优化说明.md`。
+- **线上实测（Lighthouse 移动模拟）**：Performance **36 → 72**；LCP **5.9s → 4.7s**；TBT **1,890ms → 70ms**；首屏传输 **10.6MB → 0.77MB**；桌面 87 持平（FCP 1.2s / LCP 1.3s / TBT 0ms）。
+- 详细前后对比、改动清单、未做项见本仓库 [`PERF.md`](PERF.md)（交付包根目录同名文件）。
 
 > 低端机/手机首次看到的是海报；这是刻意的性能策略，不是功能缺失。点「3D 形象」或任何动作/贴纸/三视图/拖动即可加载完整 3D 角色。Inventions 3D 与 360° 拖动、演示、音效全部保留。
 

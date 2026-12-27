@@ -1,0 +1,80 @@
+# 性能优化说明 · gagadodo.com v10（2026-12-27）
+
+> 目标：国内/弱网、低端设备上不卡；**功能和内容不缺失**。
+> 代码位置：`D:\Gagadodo\gagadodo-launch-v9\02-网站与建模工程\site`；导出：`01-静态网站/web`；Git：`NHPPX-W/Gagadodo` 提交 `f67f47d`。
+
+## 1. 结果（线上实测，2026-12-27 21:39）
+
+| 指标（Lighthouse 12.8.2，移动模拟 Slow 4G + 4×CPU） | 优化前（v9） | 优化后（v10） |
+|---|---|---|
+| Performance | **36** | **72** |
+| FCP | 3.6 s | 3.3 s |
+| LCP | 5.9 s | **4.7 s** |
+| TBT | 1,890 ms | **70 ms** |
+| TTI | 13.3 s | **4.7 s** |
+| 首屏传输 | 10,633 KiB | **765 KiB** |
+| 首屏请求（大项） | `wu.glb` 8.65 MB、`room.jpg` 700 KB、4 张封面、3 个 JS chunk、174 KB 字体 | 字体 174 KB + CSS/JS；**无 GLB、无 room、无封面大图在首屏**（3D 后置） |
+| 桌面（desktop preset） | 87 | **87**（FCP 1.2s / LCP 1.3s / TBT 0ms / 967 KiB） |
+
+> 桌面分数持平（原 87），但首屏不再强制拉 8.6 MB 模型；3D 在首屏稳定后按需加载。移动从 36 → 72，TBT 降 96%。
+
+## 2. 改了什么（不删功能）
+
+### A. 3D 后置 + 低端/弱网策略
+- Hero 首屏先显示 **57 KB 海报**（`wu-hero.webp`，LCP 元素），`<link rel=preload>` 提前发现；页面稳定后，仅当 **桌面 + 非低端（≥8 核 / ≥8GB）+ 非 2G/3G + 非省流量 + 非减少动态** 才自动挂载 3D（延迟 1.6s + `requestIdleCallback`）。
+- **手机 / 低端 / 弱网默认只显示海报**；新增「3D 形象」按钮。点它、点任意动作/贴纸、拖动、三视图、近看都会按需加载 3D——**功能都在，只是不提前下载 8 MB 和编译 shader**。
+- 3D 运行参数自适应：低端 DPR 1.05 / 关抗锯齿 / 减少 2 盏方向光 / 跳过第二角色预热与 `compileAsync`；桌面 DPR 1.45 / 保留完整灯光。滚出 Hero 仍暂停渲染。
+- Inventions：低端/弱网下 `rootMargin` 从 260px 缩到 100px；不预取相邻模型（原先会逐步预热 15 件中的多件）；仍按需加载当前+切换目标；房间贴图、模型加载与 360°/演示/音效全部保留。
+- 移动端 Hero 自动不加载 3D，因此 Lighthouse 移动跑的正是真实低端策略。
+
+### B. 模型体积（Draco，80%+）
+| 文件 | 优化前 | 优化后 |
+|---|---|---|
+| `models/wu.glb` | 8.43 MB | **1.90 MB** |
+| `models/guga.glb` | 5.43 MB | **1.08 MB** |
+| `models/inventions/*.glb`（15 件） | 10.34 MB | **1.65 MB** |
+| **17 个运行时 GLB 合计** | **24.20 MB** | **4.63 MB（-81%）** |
+
+- 用 `@gltf-transform/cli draco` 压缩（保留节点名/动画/形态键/绑定）；解码器**自托管**在 `public/draco/`（3 个小文件），不依赖 gstatic，国内/受限网络可解码。
+- 对比过 meshopt（1.44 MB 更小），但它带 KHR_mesh_quantization，导致现有骨架包围盒量测/镜头取景异常（角色被放大切腿）；Draco 无此问题，故采用 Draco。
+- 模型 URL 提升到 `?blue=10`（角色）/`?blue=4`（发明），绕开 Cloudflare 旧缓存。
+
+### C. 图片
+- `room.jpg` 3584×1792 / 698 KB → **`room.webp` 2048×1024 / 61 KB**；移除 CSS 里首屏就加载的 room 背景（3D 挂载时再加载）；`GugaRoom` 改读 webp。
+- 108 张封面：1100px → 720px WebP q74，**6.81 MB → 2.82 MB**，均 27 KB；URL `?color=7` 绕开旧缓存；仍按可视区懒加载。
+- 角色海报/头像/OG 保持原尺寸（已小）。
+
+### D. 预取/404
+- `/resume`、页脚法律页 `Link` 关闭 Next 预取（静态导出没有对应 `.txt`，原先产生 404 与控制台报错）；实测 0 个 4xx/console error。
+
+### E. 缓存
+- 新增 `vercel.json`：`_next/static`、`draco` 1 年 immutable；models 30 天、media/audio 7 天、content 1 天（stale-while-revalidate）。
+- **实测**：Vercel 静态项目部署后 origin 对静态文件仍返回 `Cache-Control: public, max-age=0, must-revalidate`（模型无该头）；`vercel.json` 的 Cache-Control 未生效。实际生效的是 **Cloudflare HIT**（`cf-cache-status: HIT`），浏览器会 304 复验。若想浏览器长缓存，可在 Cloudflare → Caching → Cache Rules 对 `/models/*`、`/media/*`、`/audio/*`、`/_next/static/*` 设置 Edge TTL + Browser TTL；不配也不影响首次体积（已从 10.6 MB → 0.77 MB）。
+- 本次改了模型/封面/room 的 URL 版本串，避免 Cloudflare 继续供旧大文件；HTML 走 revalidate，实测已更新到新版本。
+
+### F. 其他
+- Hero 3D 与 Inventions 使用相同 `getPerfProfile()`；新增 `src/lib/perf.ts`。
+- 构建脚本 `tools/export_blue.py` 在 Windows 无符号链接权限时用目录 junction（`mklink /J`），导出可复现。
+- 仓库新增 `vercel.json`、`draco/`、`PERF.md`。
+
+## 3. 功能保留与验证
+
+- 全部保留：2 角色/5 色贴纸/动作/近看/三视图、108 条作品（网格 + VHS 108 盒）、搜索/分类/排序/随机/分页、抽屉（提示词/故事/评分/评论）、15 件发明 + 房间工作台 + 360° + 自动旋转 + 演示 + 索引 + 搜索、换件方向动画、BGM + 音效、中英切换、隐私/条款/版权/无障碍/制作说明/评论/简历、404。
+- 本地与线上 Playwright：Hero 3D（Draco 解码）、咕嘎切换、动作/三视图/近看、贴纸面板、人物切换、VHS 108、网格切回、抽屉、Inventions 3D/下一件/演示/索引 0015、BGM 加载、EN 切换、隐私页/简历页；**0 console error / 0 4xx**（本地静态与线上）。
+- 移动：首屏 poster → 点「3D 形象」→ 3D；海报/3D 切换正常；无横向溢出。
+- 线上 3D：`wu.glb` 响应约 5.0s、three chunks 1.3–1.6s（本机经 Cloudflare LAX + SwiftShader 软件渲染），约 15s 后进入 3D；真实 GPU 会快得多；**海报全程在，不会白屏**。这也是低端默认不自动加载的原因。
+- 未做/遗留：移动无障碍 97（`target-size` 小按钮、语言按钮 aria-label 与可见文字不完全匹配，均为 v9 既有）；best-practices 81（1 个弃用警告）；源码 `npm run lint` 有 v9 既有的 9 errors/220 warnings（未阻断导出）；`www.gagadodo.com` 无 DNS；首次 3D 仍需下载 Three + 约 2 MB 模型（可继续做更低 LOD / 提前空闲预载）；`vercel.json` 缓存头未生效（见 E）。
+
+## 4. 复现
+
+```powershell
+cd "D:\Gagadodo\gagadodo-launch-v9\02-网站与建模工程"
+python tools/export_blue.py          # 产物 dist/gagadodo-play.zip（34.6 MB）
+# 解压 gagadodo-play/web 覆盖 01-静态网站/web，保留 .git/.gitignore/.gitattributes/.nojekyll/README.md/vercel.json
+cd "..\01-静态网站\web"
+git add -A && git commit -m "..." && git push
+```
+
+- 原始未压缩模型备份：`02-网站与建模工程/assets/web-models-uncompressed-v9/`（24.2 MB）。
+- 原始图片备份：`02-网站与建模工程/assets/image-originals-v9/`。
+- 基准/结果：`qa/perf/before-live-mobile.json`、`after-live-mobile.json`、`after-live-desktop2.json`、`v12-*.png`、`live-*.png`。
