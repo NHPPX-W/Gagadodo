@@ -8,7 +8,8 @@
 | 路径 | 内容 |
 |---|---|
 | `index.html`、`404.html`、`_next/` | 首页与静态资源（JS/CSS/字体）；**`_next/` 必须保留** |
-| `models/` | 两个角色（wu / guga）与 15 件发明、房间的 GLB 模型 |
+| `models/` | 两个角色（wu / guga）与 15 件发明、房间的 GLB 模型（已 Draco 压缩，约 4.6 MB；原 24.2 MB） |
+| `draco/` | 自托管 Draco 解码器（3 个小文件）；不依赖 gstatic，国内/弱网也能解码 3D |
 | `audio/` | 网站配乐 `gagadodo-archive.mp3` 与十首欢快配乐合集 |
 | `media/` | 角色海报、发明图、封面、房间图、头像、OG 图 |
 | `content/` | 108 条作品的提示词 / 故事 / 互动文本 |
@@ -16,6 +17,7 @@
 | `privacy/`、`terms/`、`copyright/`、`accessibility/`、`colophon/` | 隐私、条款、版权、无障碍、制作说明 |
 | `.nojekyll` | 给 GitHub Pages 用：让 `_next/` 这类下划线目录不被 Jekyll 忽略 |
 | `.gitignore`、`.gitattributes` | 仓库卫生：忽略系统垃圾/日志/压缩包；二进制文件不改行 |
+| `vercel.json` | Vercel 缓存头：`_next/static`/`draco` 一年 immutable；models/media/audio/content 长缓存；与 Cloudflare 叠加 |
 
 **没有放进仓库的**：源码工程、Blender 源文件、参考资料、剪辑素材、源音频、宣传片工程。  
 这些是内部制作资产，见另一份交付包；本仓库只放上线需要的静态文件。
@@ -54,6 +56,21 @@ python -m http.server 8080
 - 构建命令：无（已是静态产物）
 - 输出目录：仓库根目录（`index.html` 所在处）
 - 绑定 `gagadodo.com`，配置 HTTPS；按托管商要求设置 `404.html` / SPA 回退（本站为多页静态导出，保留 `404.html`）。
+
+## 性能与低端设备 / 弱网适配（v10）
+
+目标：**不删任何功能**，只让首屏和交互更轻；所有 3D、15 件发明、108 条作品、VHS、房间、配乐、音效、语言、法律页都保留。
+
+- **首屏先海报，3D 后置**：首屏先显示 57 KB 的 `wu-hero.webp` 海报（LCP 元素）；桌面高性能 + 好网络会在首屏稳定后自动加载 3D；**手机 / 低端机 / 2G·3G / 省流量模式默认不自动加载**，显示「3D 形象」按钮，点它、点动作/贴纸、拖动或三视图都会按需加载 3D——功能都在，只是不替你提前付 8 MB 的下载与编译。
+- **模型压缩 80%+**：17 个 GLB 用 Draco 压缩，24.2 MB → **4.63 MB**（`wu.glb` 8.43→1.90 MB，`guga.glb` 5.43→1.08 MB，15 件发明合计约 1.65 MB）；解码器放在 `draco/` 自托管。首次初始加载不再拉 8.6 MB 的 `wu.glb`。
+- **图片瘦身**：`room.jpg` 698 KB → `room.webp` **61 KB**；108 张封面 6.81 MB → **2.82 MB**（720px WebP）；首屏只加载当前可见的封面。
+- **自适应画质**：低端/省流量设备降低 3D DPR（1.05）、关抗锯齿、减少灯光数量、跳过邻居模型/第二角色预热与 `compileAsync`；桌面保持 DPR 1.45 与完整灯光；Inventions 在弱网下不预取相邻 15 件模型，按需加载仍可用。
+- **缓存**：`_next/static`、`draco` 一年 immutable；models 30 天、media 7 天、audio 7 天、content 1 天，带 stale-while-revalidate；Cloudflare 与浏览器都受益。模型/封面 URL 已带新版本查询串，避免旧缓存。
+- **预取修正**：`/resume` 与法律页关闭 Next 预取，避免静态导出请求不存在的 `.txt` 造成 404。
+- **首屏体积**：移动模拟下从约 **10.6 MB → 1.42 MB**；TBT 1.89 s → 70 ms；移动 Lighthouse 分数从 36 提升（部署后实测数字见 `qa/perf/` 与 `PERF-优化说明.md`）。
+- 详细前后对比、改动清单、未做项见交付包根目录 `PERF-优化说明.md`。
+
+> 低端机/手机首次看到的是海报；这是刻意的性能策略，不是功能缺失。点「3D 形象」或任何动作/贴纸/三视图/拖动即可加载完整 3D 角色。Inventions 3D 与 360° 拖动、演示、音效全部保留。
 
 ## 更新网站
 

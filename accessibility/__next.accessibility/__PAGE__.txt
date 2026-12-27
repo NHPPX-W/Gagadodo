@@ -1,0 +1,60 @@
+1:"$Sreact.fragment"
+2:"static/chunks/470-414d0c2a6afc0eeb.js"
+3:"static/chunks/15-17c2f5c1e869aa70.js"
+4:"static/chunks/app/layout-c9a972e292fdb741.js"
+5:"LanguageProvider"
+6:I[8632,["470","$2","15","$3","177","$4"],"$5"]
+7:I[5956,["470","$2","15","$3","177","$4"],"AudioProvider"]
+8:"InteractionFeedback"
+9:I[7699,["470","$2","15","$3","177","$4"],"$8"]
+a:I[4262,["470","$2","15","$3","177","$4"],"SiteHeader"]
+b:I[4582,[],""]
+c:I[4044,[],""]
+d:"static/chunks/app/not-found-a1420c2eef9d4fea.js"
+e:I[1189,["470","$2","15","$3","345","$d"],"default"]
+f:I[9074,["470","$2","15","$3","177","$4"],"SiteFooter"]
+16:"static/chunks/app/accessibility/page-f18b4e4ad624aa05.js"
+17:I[1216,["470","$2","61","$16"],"LegalPage"]
+2a:"ViewportBoundary"
+2b:I[8911,[],"$2a"]
+2c:"MetadataBoundary"
+2d:I[8911,[],"$2c"]
+2e:"$Sreact.suspense"
+2f:I[4782,[],"IconMark"]
+:HL["/_next/static/css/52a5d0f60c7b3114.css","style"]
+:HL["/_next/static/css/df1dac6d1e936fbc.css","style"]
+:HL["/_next/static/css/221db3bde1e827d1.css","style"]
+:HL["/_next/static/css/5e206b7b6f9001d0.css","style"]
+11:X
+14:X
+14:C
+15:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L17",null,{"title":"无障碍说明","titleEn":"Accessibility","updated":"2026-12-27","english":[["$","p",null,{"children":"I want visitors to be able to explore this visual portfolio with a keyboard, a screen reader, reduced motion or a small screen."}],["$","h2",null,{"children":"Goal"}],["$","p",null,{"children":"I’m aiming for WCAG 2.2 AA. My self-assessment focuses on keyboard access, visible focus, contrast, text alternatives, motion controls and target size. The site has no third-party certification."}],["$","h2",null,{"children":"Features"}],["$","ul",null,{"children":[["$","li",null,{"children":"A skip link takes you to the main content. Headings follow a logical hierarchy."}],["$","li",null,{"children":"You can use the keyboard to select characters, open notes, browse films, choose numbered models and change pages."}],["$","li",null,{"children":"Characters and inventions include written descriptions. The workbench also supports previous and next controls, a numbered list and the arrow keys."}],["$","li",null,{"children":"Film titles, categories, running times and viewing figures appear alongside the covers. Decorative images use empty alt text to avoid repetition."}],["$","li",null,{"children":"The site reduces transitions, entrances and character animation when you enable reduced motion on your device."}],["$","li",null,{"children":"Reviews and contact controls include text labels and status messages. The film drawer keeps keyboard focus inside it and returns focus when closed."}],["$","li",null,{"children":"The header lets you switch languages. The music menu includes playback, track selection, shuffle and a separate switch for sound effects."}]]}],["$","h2",null,{"children":"Automated checks"}],["$","p",null,{"children":"On 2026-12-26, an axe-core scan using WCAG 2.2 A/AA tags covered the homepage, résumé, privacy page and all three film drawer tabs. It reported zero violations for that version. Automated tests catch only some issues. Hands-on keyboard and screen reader testing remains essential."}],"$L18","$L19","$L1a","$L1b"],"children":["$L1c","$L1d","$L1e","$L1f","$L20","$L21","$L22","$L23","$L24","$L25","$L26"]}],["$L27"],"$L28"]}],"p":"$@29","v":null,"s":"$11"}}]]
+12:[["children",{"s":"accessibility","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","template":["$","$Lc",null,{}]}]]}],"p":"$@13","v":"$14","s":"$11"},"c":"$Q15"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/52a5d0f60c7b3114.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/df1dac6d1e936fbc.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/221db3bde1e827d1.css","precedence":"next"}]],["$","html",null,{"lang":"zh-CN","className":"__variable_772c6b __variable_db03b3","children":["$","body",null,{"children":[["$","$L6",null,{"children":["$","$L7",null,{"children":[["$","$L9",null,{}],["$","$La",null,{}],["$","main",null,{"id":"main","children":["$","$Lb",null,{"parallelRouterKey":"children","template":["$","$Lc",null,{}],"notFound":[["$","$Le",null,{}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/5e206b7b6f9001d0.css","precedence":"next"}]]]}]}],["$","$Lf",null,{}]]}]}],["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebSite\",\"@id\":\"https://gagadodo.com/#website\",\"url\":\"https://gagadodo.com\",\"name\":\"gagadodo · 嘎嘎多多\",\"description\":\"人物贴纸、108 条作品（网格 / VHS 可切换）、15 件 3D 发明。\",\"inLanguage\":[\"zh-CN\",\"en\"],\"publisher\":{\"@id\":\"https://gagadodo.com/#person\"}},{\"@type\":\"Person\",\"@id\":\"https://gagadodo.com/#person\",\"name\":\"吴锦源\",\"alternateName\":[\"嘎嘎多多\",\"gagadodo\"],\"url\":\"https://gagadodo.com\",\"image\":\"https://gagadodo.com/media/og.jpg\",\"jobTitle\":\"新媒体运营 / 短视频编导\",\"email\":\"mailto:jenyuan2026@163.com\",\"sameAs\":[\"https://space.bilibili.com/190822498\",\"https://www.douyin.com/user/MS4wLjABAAAAx_3gBTTym65DeJTDe1sBSKrd123c99LfKx75ios42xabI6CCDQm1K3EXrnYGwxQ2?from_tab_name=main\"],\"knowsAbout\":[\"新媒体运营\",\"短视频编导\",\"3D 动画\",\"角色设定\",\"AI 动画工作流\"]}]}"}}]]}]}]]}],"p":"$@10","v":null,"s":"$11"},"c":"$Q12"},"h":{"r":["$","$1","h",{"children":[null,["$","$L2b",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#2856f0"}]]}],["$","$L2d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$2e",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"无障碍说明 | 吴锦源 · 嘎嘎多多"}],["$","meta","1",{"name":"description","content":"gagadodo.com 的无障碍目标、已做的工作和已知限制。"}],["$","meta","2",{"name":"author","content":"吴锦源"}],["$","meta","3",{"name":"keywords","content":"吴锦源,嘎嘎多多,gagadodo,新媒体运营,短视频编导,作品集,VHS 录像带,3D 发明"}],["$","meta","4",{"name":"creator","content":"吴锦源"}],["$","meta","5",{"property":"og:title","content":"吴锦源 · 嘎嘎多多 | 作品与发明"}],["$","meta","6",{"property":"og:description","content":"5 色贴纸人物、108 条作品（作品网格 / VHS 录像带墙可切换）、15 件 3D 发明——吴锦源的新媒体运营 / 短视频编导作品集。"}],["$","meta","7",{"property":"og:url","content":"https://gagadodo.com/"}],["$","meta","8",{"property":"og:site_name","content":"gagadodo · 嘎嘎多多"}],["$","meta","9",{"property":"og:locale","content":"zh_CN"}],["$","meta","10",{"property":"og:image","content":"https://gagadodo.com/media/og.jpg"}],["$","meta","11",{"property":"og:image:width","content":"1200"}],["$","meta","12",{"property":"og:image:height","content":"630"}],["$","meta","13",{"property":"og:image:alt","content":"gagadodo · 作品与发明"}],["$","meta","14",{"property":"og:type","content":"website"}],["$","meta","15",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","16",{"name":"twitter:title","content":"吴锦源 · 嘎嘎多多 | 作品与发明"}],["$","meta","17",{"name":"twitter:description","content":"5 色贴纸人物、108 条作品（网格 / VHS 可切换）、15 件 3D 发明。"}],["$","meta","18",{"name":"twitter:image","content":"https://gagadodo.com/media/og.jpg"}],["$","link","19",{"rel":"icon","href":"/media/avatar.jpg","type":"image/jpeg","sizes":"300x300"}],["$","link","20",{"rel":"apple-touch-icon","href":"/media/avatar.jpg"}],["$","$L2f","21",{}]]}]}],null]}],null]}],"p":"$@30","v":null,"s":"$11"}},"u":"$@31","b":"RkxPAG-cKsavhgjHeH6_a"}
+32:I[8911,[],"OutletBoundary"]
+:HL["/_next/static/css/4808bac8fd357a61.css","style"]
+18:["$","h2",null,{"children":"Known limitations"}]
+19:["$","ul",null,{"children":[["$","li",null,{"children":"3D viewing relies on WebGL. Devices with limited graphics support may show still images instead and lose rotation controls."}],["$","li",null,{"children":"Bilibili controls its own captions, player and comments."}],["$","li",null,{"children":"When your browser blocks local storage, ratings and comments may last only until you leave the page."}],["$","li",null,{"children":"The site has yet to undergo an independent accessibility audit."}]]}]
+1a:["$","h2",null,{"children":"Report a problem"}]
+1b:["$","p",null,{"children":["Please email ",["$","a",null,{"href":"mailto:jenyuan2026@163.com","children":"jenyuan2026@163.com"}]," with your device, browser, steps and what went wrong. I’ll work on issues I can reproduce."]}]
+1c:["$","p",null,{"children":"这个网站首先是一个视觉作品，但我希望它在键盘、读屏、减少动画和窄屏设备上都能用。以下是我目前的做法和还没有做到的地方。"}]
+1d:["$","h2",null,{"children":"目标"}]
+1e:["$","p",null,{"children":"以 WCAG 2.2 AA 为工作目标，重点处理键盘操作、可见焦点、色彩对比、文字替代、减少动态效果和足够的点击区域。这是自我检查，不是第三方认证。"}]
+1f:["$","h2",null,{"children":"已经做的"}]
+20:["$","ul",null,{"children":[["$","li",null,{"children":"页面提供“跳到主要内容”的跳过链接；标题按 h1 / h2 / h3 组织。"}],["$","li",null,{"children":"人物气泡、切换按钮、作品卡片、3D 编号和分页都可以用键盘操作；主要按钮有可见焦点。"}],["$","li",null,{"children":"3D 人物和发明都提供文字说明；发明的上一件、下一件、编号列表和键盘方向键可以替代拖动。"}],["$","li",null,{"children":"作品列表不把封面图当作唯一信息：封面旁边有标题、分类、时长和播放数据；封面图使用空 alt，避免重复朗读。"}],["$","li",null,{"children":"遵循系统的“减少动态效果”设置，减少页面入场、转场和 3D 动作动画。"}],["$","li",null,{"children":"评分、评论、联系方式都有文字标签、状态提示和错误提示；抽屉打开时锁定焦点并在关闭后把焦点还给触发按钮。"}],["$","li",null,{"children":"页头可以切换中英文。配乐菜单可以暂停音乐、选曲、切换播放顺序，或单独关闭互动音效。"}]]}]
+21:["$","h2",null,{"children":"自动检查"}]
+22:["$","p",null,{"children":"2026-12-26 用 axe-core 按 WCAG 2.2 A/AA 标签做过一轮自动检查，覆盖首页、简历页、隐私页，以及首页抽屉打开后的提示词 / 故事 / 评分与评论三个标签。当次报告为 0 条违规，结果仅适用于当时测试的版本。自动检查只能发现一部分问题，不能替代真实读屏和键盘使用测试。"}]
+23:["$","h2",null,{"children":"已知限制"}]
+24:["$","ul",null,{"children":[["$","li",null,{"children":"3D 页面依赖 WebGL；浏览器禁用了 WebGL 或设备性能不足时，可能只能看到静态渲染图。网页会尽量显示替代图，但无法提供完整的旋转体验。"}],["$","li",null,{"children":"B 站视频的字幕、播放器和评论由 B 站控制，本站无法保证其无障碍体验。"}],["$","li",null,{"children":"当前版本的评分和评论保存在本机；浏览器禁用存储时只能当次使用。"}],["$","li",null,{"children":"网站还没有做第三方无障碍审计；如果你遇到读屏或键盘卡点，欢迎指出。"}]]}]
+25:["$","h2",null,{"children":"反馈"}]
+26:["$","p",null,{"children":["请把浏览器、设备、操作步骤和遇到的问题发到"," ",["$","a",null,{"href":"mailto:jenyuan2026@163.com","children":"jenyuan2026@163.com"}],"。我会把能复现的问题修掉。"]}]
+27:["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/4808bac8fd357a61.css","precedence":"next"}]
+28:["$","$L32",null,{"children":["$","$2e",null,{"name":"Next.MetadataOutlet","children":"$@33"}]}]
+11:300
+33:null
+31:true
+11:C
+13:"$undefined"
+10:"$undefined"
+30:"$undefined"
+29:"$undefined"
