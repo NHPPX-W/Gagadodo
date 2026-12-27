@@ -1,0 +1,72 @@
+1:"$Sreact.fragment"
+2:"static/chunks/470-414d0c2a6afc0eeb.js"
+3:"static/chunks/15-17c2f5c1e869aa70.js"
+4:"static/chunks/app/layout-410292f9e2e158d0.js"
+5:"LanguageProvider"
+6:I[8632,["470","$2","15","$3","177","$4"],"$5"]
+7:I[5956,["470","$2","15","$3","177","$4"],"AudioProvider"]
+8:"InteractionFeedback"
+9:I[7699,["470","$2","15","$3","177","$4"],"$8"]
+a:I[4262,["470","$2","15","$3","177","$4"],"SiteHeader"]
+b:I[4582,[],""]
+c:I[4044,[],""]
+d:"static/chunks/app/not-found-d5a0e268e06fef3c.js"
+e:I[1189,["470","$2","15","$3","345","$d"],"default"]
+f:I[9074,["470","$2","15","$3","177","$4"],"SiteFooter"]
+13:"static/chunks/app/terms/page-3da500e7903f8b88.js"
+14:I[1216,["470","$2","66","$13"],"LegalPage"]
+35:"ViewportBoundary"
+36:I[8911,[],"$35"]
+38:"MetadataBoundary"
+39:I[8911,[],"$38"]
+3a:"$Sreact.suspense"
+3c:I[7438,[],"default",1]
+:HL["/_next/static/media/36966cca54120369-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/b568295add1f74db-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/css/52a5d0f60c7b3114.css","style"]
+:HL["/_next/static/css/9281a1e20413e8fb.css","style"]
+:HL["/_next/static/css/221db3bde1e827d1.css","style"]
+:HL["/_next/static/css/4808bac8fd357a61.css","style"]
+:HL["/_next/static/css/5e206b7b6f9001d0.css","style"]
+11:X
+12:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$L14",null,{"title":"使用条款","titleEn":"Terms of use","updated":"2026-12-27","english":[["$","p",null,{"children":"Welcome to gagadodo.com, my personal portfolio of films and inventions. By using the site, you agree to these terms."}],["$","h2",null,{"children":"What the site offers"}],["$","ul",null,{"children":[["$","li",null,{"children":"You can explore Wu Jinyuan’s résumé, short films, 3D characters and 15 inventions."}],["$","li",null,{"children":"The site offers no account registration, online payment, product sales or video downloads."}],["$","li",null,{"children":"Film entries include covers, production notes and external links. Selecting a cover opens Bilibili by default. The video platforms handle playback."}]]}],["$","h2",null,{"children":"Rights and reuse"}],["$","p",null,{"children":"Unless credited otherwise, Wu Jinyuan created or has permission to use the writing, character designs, 3D models, interface and original music. You may quote brief excerpts for personal study, commentary and recommendations. Please obtain written permission before copying, reselling, republishing or including the work in commercial training or asset packs."}],["$","p",null,{"children":"Bilibili videos and covers belong to their respective channels and creators. Titles, metrics and links identify the source. Please refer to the original pages and production records for ownership details."}],["$","h2",null,{"children":"Ratings and comments"}],["$","p",null,{"children":["Your entries stay in this browser and remain private. See the ",["$","a",null,{"href":"/comments","children":"ratings and comments guidelines"}],"."]}],["$","h2",null,{"children":"Getting in touch"}],["$","p",null,{"children":"The homepage lists my email, WeChat ID and phone number. Please send accurate, lawful information and only share material you have permission to send."}],"$L15","$L16","$L17","$L18","$L19","$L1a","$L1b","$L1c","$L1d","$L1e"],"children":["$L1f","$L20","$L21","$L22","$L23","$L24","$L25","$L26","$L27","$L28","$L29","$L2a","$L2b","$L2c","$L2d","$L2e","$L2f","$L30","$L31","$L32"]}],["$L33"],"$L34"]}],"p":false,"v":null}}]]
+10:[["children",{"s":"terms","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$11"},"c":"$Q12"}]]
+0:{"P":null,"c":["","terms",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/52a5d0f60c7b3114.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/9281a1e20413e8fb.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/221db3bde1e827d1.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"zh-CN","className":"__variable_772c6b __variable_db03b3","children":["$","body",null,{"children":[["$","$L6",null,{"children":["$","$L7",null,{"children":[["$","$L9",null,{}],["$","$La",null,{}],["$","main",null,{"id":"main","children":["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","$Le",null,{}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/5e206b7b6f9001d0.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"forbidden":"$undefined","unauthorized":"$undefined"}]}],["$","$Lf",null,{}]]}]}],["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebSite\",\"@id\":\"https://gagadodo.com/#website\",\"url\":\"https://gagadodo.com\",\"name\":\"gagadodo · 嘎嘎多多\",\"description\":\"人物贴纸、108 条作品（网格 / VHS 可切换）、15 件 3D 发明。\",\"inLanguage\":[\"zh-CN\",\"en\"],\"publisher\":{\"@id\":\"https://gagadodo.com/#person\"}},{\"@type\":\"Person\",\"@id\":\"https://gagadodo.com/#person\",\"name\":\"吴锦源\",\"alternateName\":[\"嘎嘎多多\",\"gagadodo\"],\"url\":\"https://gagadodo.com\",\"image\":\"https://gagadodo.com/media/og.jpg\",\"jobTitle\":\"新媒体运营 / 短视频编导\",\"email\":\"mailto:jenyuan2026@163.com\",\"sameAs\":[\"https://space.bilibili.com/190822498\",\"https://www.douyin.com/user/MS4wLjABAAAAx_3gBTTym65DeJTDe1sBSKrd123c99LfKx75ios42xabI6CCDQm1K3EXrnYGwxQ2?from_tab_name=main\"],\"knowsAbout\":[\"新媒体运营\",\"短视频编导\",\"3D 动画\",\"角色设定\",\"AI 动画工作流\"]}]}"}}]]}]}]]}],"p":false,"v":null},"c":"$Q10"},"h":{"r":["$","$1","h",{"children":[null,["$","$L36",null,{"children":"$L37"}],["$","$L39",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$3a",null,{"name":"Next.Metadata","children":"$L3b"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$3c",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"qNqVmaoYAof2NDxucLjfU"}
+3d:I[8911,[],"OutletBoundary"]
+11:C
+15:["$","h2",null,{"children":"External links"}]
+16:["$","p",null,{"children":"Bilibili, Douyin, mail apps and other external services control their own content, availability and terms. Please follow the relevant platform’s rules."}]
+17:["$","h2",null,{"children":"Availability"}]
+18:["$","p",null,{"children":"The site is provided as is. I work to keep the information accurate and the links working, but cannot guarantee uninterrupted or error-free access. Please let me know about issues with networks, browsers, devices or external services."}]
+19:["$","h2",null,{"children":"Updates"}]
+1a:["$","p",null,{"children":"As the site changes, I may revise these terms. The date at the top shows the latest revision. Continued use indicates acceptance of the updated terms."}]
+1b:["$","h2",null,{"children":"Governing law"}]
+1c:["$","p",null,{"children":"I maintain this site from Chengdu, China. Disputes relating to the site are governed by the laws of the People’s Republic of China. Please send any claims by email."}]
+1d:["$","h2",null,{"children":"Contact"}]
+1e:["$","p",null,{"children":["$","a",null,{"href":"mailto:jenyuan2026@163.com","children":"jenyuan2026@163.com"}]}]
+1f:["$","p",null,{"children":"欢迎访问 gagadodo.com。这是一个个人作品与发明展示网站，不是商业交易平台。使用本站即表示你理解并接受下面这些说明。"}]
+20:["$","h2",null,{"children":"网站用途"}]
+21:["$","ul",null,{"children":[["$","li",null,{"children":"本站用于展示吴锦源的个人简历、B 站短视频作品、3D 角色和 15 件发明。"}],["$","li",null,{"children":"本站不提供账号注册、在线支付、商品销售或视频下载服务。"}],["$","li",null,{"children":"本站提供作品索引、封面、创作说明和跳转链接。点击封面默认前往 B 站，观看体验以外部平台为准。"}]]}]
+22:["$","h2",null,{"children":"内容与知识产权"}]
+23:["$","p",null,{"children":"网站中的文字、角色设定、3D 模型、网站界面和原创配乐，除另有署名外，均由吴锦源制作或拥有使用权。你可以为个人学习、评论和推荐进行合理引用，但不要把网站内容整体复制、转售、二次发布或用于商业培训、素材包，除非事先取得书面许可。"}]
+24:["$","p",null,{"children":"B 站视频和封面属于相应账号及创作者。视频标题、播放数据和链接用于说明作品来源；具体权利以 B 站页面和创作记录为准。"}]
+25:["$","h2",null,{"children":"评分与评论"}]
+26:["$","p",null,{"children":["当前版本的评分和评论只保存在你的浏览器本机，不会公开显示给其他人。评论规则见"," ",["$","a",null,{"href":"/comments","children":"评论与评分规则"}],"。"]}]
+27:["$","h2",null,{"children":"反馈与沟通"}]
+28:["$","p",null,{"children":"你可以通过首页左侧的邮箱、微信或电话联系我。请保证你发送的信息真实、合法，并且不包含你无权发送的第三方内容。"}]
+29:["$","h2",null,{"children":"外部链接"}]
+2a:["$","p",null,{"children":"本站会链接到 B 站、抖音、邮件客户端等第三方服务。第三方页面的内容、可用性和规则由对方负责；打开链接后请遵守对应平台的规定。"}]
+2b:["$","h2",null,{"children":"可用性与责任"}]
+2c:["$","p",null,{"children":"网站按“现状”提供，我会尽量保持内容准确、链接可用，但不承诺任何时候都不出错或完全不会中断。因网络、浏览器、设备或第三方服务造成的问题，请直接联系我。"}]
+2d:["$","h2",null,{"children":"条款更新"}]
+2e:["$","p",null,{"children":"网站内容和功能会继续调整，这份条款也可能更新。更新后会改页面顶部的日期。继续使用本站，表示接受更新后的版本。"}]
+2f:["$","h2",null,{"children":"适用法律"}]
+30:["$","p",null,{"children":"本站由位于中国成都的个人维护。与本站有关的争议，适用中华人民共和国法律；具体权利主张可通过邮件与我联系。"}]
+31:["$","h2",null,{"children":"联系"}]
+32:["$","p",null,{"children":["$","a",null,{"href":"mailto:jenyuan2026@163.com","children":"jenyuan2026@163.com"}]}]
+33:["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/4808bac8fd357a61.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
+34:["$","$L3d",null,{"children":["$","$3a",null,{"name":"Next.MetadataOutlet","children":"$@3e"}]}]
+37:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#2856f0"}]]
+3f:I[4782,[],"IconMark"]
+3b:[["$","title","0",{"children":"使用条款 | 吴锦源 · 嘎嘎多多"}],["$","meta","1",{"name":"description","content":"使用 gagadodo.com 时的基本信息、内容边界和责任说明。"}],["$","meta","2",{"name":"author","content":"吴锦源"}],["$","meta","3",{"name":"keywords","content":"吴锦源,嘎嘎多多,gagadodo,新媒体运营,短视频编导,作品集,VHS 录像带,3D 发明"}],["$","meta","4",{"name":"creator","content":"吴锦源"}],["$","meta","5",{"property":"og:title","content":"吴锦源 · 嘎嘎多多 | 作品与发明"}],["$","meta","6",{"property":"og:description","content":"5 色贴纸人物、108 条作品（作品网格 / VHS 录像带墙可切换）、15 件 3D 发明——吴锦源的新媒体运营 / 短视频编导作品集。"}],["$","meta","7",{"property":"og:url","content":"https://gagadodo.com/"}],["$","meta","8",{"property":"og:site_name","content":"gagadodo · 嘎嘎多多"}],["$","meta","9",{"property":"og:locale","content":"zh_CN"}],["$","meta","10",{"property":"og:image","content":"https://gagadodo.com/media/og.jpg"}],["$","meta","11",{"property":"og:image:width","content":"1200"}],["$","meta","12",{"property":"og:image:height","content":"630"}],["$","meta","13",{"property":"og:image:alt","content":"gagadodo · 作品与发明"}],["$","meta","14",{"property":"og:type","content":"website"}],["$","meta","15",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","16",{"name":"twitter:title","content":"吴锦源 · 嘎嘎多多 | 作品与发明"}],["$","meta","17",{"name":"twitter:description","content":"5 色贴纸人物、108 条作品（网格 / VHS 可切换）、15 件 3D 发明。"}],["$","meta","18",{"name":"twitter:image","content":"https://gagadodo.com/media/og.jpg"}],["$","link","19",{"rel":"icon","href":"/media/avatar.jpg","type":"image/jpeg","sizes":"300x300"}],["$","link","20",{"rel":"apple-touch-icon","href":"/media/avatar.jpg"}],["$","$L3f","21",{}]]
+3e:null

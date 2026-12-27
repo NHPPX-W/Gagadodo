@@ -1,0 +1,40 @@
+1:"$Sreact.fragment"
+2:"static/chunks/470-414d0c2a6afc0eeb.js"
+3:"static/chunks/15-17c2f5c1e869aa70.js"
+4:"static/chunks/app/layout-410292f9e2e158d0.js"
+5:"LanguageProvider"
+6:I[8632,["470","$2","15","$3","177","$4"],"$5"]
+7:I[5956,["470","$2","15","$3","177","$4"],"AudioProvider"]
+8:"InteractionFeedback"
+9:I[7699,["470","$2","15","$3","177","$4"],"$8"]
+a:I[4262,["470","$2","15","$3","177","$4"],"SiteHeader"]
+b:I[4582,[],""]
+c:I[4044,[],""]
+d:"static/chunks/app/not-found-d5a0e268e06fef3c.js"
+e:I[1189,["470","$2","15","$3","345","$d"],"default"]
+f:I[9074,["470","$2","15","$3","177","$4"],"SiteFooter"]
+13:I[2519,[],"ClientPageRoot"]
+16:I[8911,[],"OutletBoundary"]
+17:"$Sreact.suspense"
+19:"ViewportBoundary"
+1a:I[8911,[],"$19"]
+1c:"MetadataBoundary"
+1d:I[8911,[],"$1c"]
+1f:I[7438,[],"default",1]
+:HL["/_next/static/media/36966cca54120369-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/b568295add1f74db-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/css/52a5d0f60c7b3114.css","style"]
+:HL["/_next/static/css/9281a1e20413e8fb.css","style"]
+:HL["/_next/static/css/221db3bde1e827d1.css","style"]
+:HL["/_next/static/css/5e206b7b6f9001d0.css","style"]
+11:X
+12:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$L13",null,{"Component":"$e","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@14","$@15"]}}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/5e206b7b6f9001d0.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","$L16",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@18"}]}]]}],"p":false,"v":null}}]]
+10:[["children",{"s":"_not-found","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$11"},"c":"$Q12"}]]
+0:{"P":null,"c":["","_not-found",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/52a5d0f60c7b3114.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/9281a1e20413e8fb.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/221db3bde1e827d1.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"zh-CN","className":"__variable_772c6b __variable_db03b3","children":["$","body",null,{"children":[["$","$L6",null,{"children":["$","$L7",null,{"children":[["$","$L9",null,{}],["$","$La",null,{}],["$","main",null,{"id":"main","children":["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","$Le",null,{}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/5e206b7b6f9001d0.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"forbidden":"$undefined","unauthorized":"$undefined"}]}],["$","$Lf",null,{}]]}]}],["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebSite\",\"@id\":\"https://gagadodo.com/#website\",\"url\":\"https://gagadodo.com\",\"name\":\"gagadodo · 嘎嘎多多\",\"description\":\"人物贴纸、108 条作品（网格 / VHS 可切换）、15 件 3D 发明。\",\"inLanguage\":[\"zh-CN\",\"en\"],\"publisher\":{\"@id\":\"https://gagadodo.com/#person\"}},{\"@type\":\"Person\",\"@id\":\"https://gagadodo.com/#person\",\"name\":\"吴锦源\",\"alternateName\":[\"嘎嘎多多\",\"gagadodo\"],\"url\":\"https://gagadodo.com\",\"image\":\"https://gagadodo.com/media/og.jpg\",\"jobTitle\":\"新媒体运营 / 短视频编导\",\"email\":\"mailto:jenyuan2026@163.com\",\"sameAs\":[\"https://space.bilibili.com/190822498\",\"https://www.douyin.com/user/MS4wLjABAAAAx_3gBTTym65DeJTDe1sBSKrd123c99LfKx75ios42xabI6CCDQm1K3EXrnYGwxQ2?from_tab_name=main\"],\"knowsAbout\":[\"新媒体运营\",\"短视频编导\",\"3D 动画\",\"角色设定\",\"AI 动画工作流\"]}]}"}}]]}]}]]}],"p":false,"v":null},"c":"$Q10"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L1a",null,{"children":"$L1b"}],["$","$L1d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":"$L1e"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$1f",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"qNqVmaoYAof2NDxucLjfU"}
+11:C
+14:{}
+15:"$12:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+1b:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#2856f0"}]]
+20:I[4782,[],"IconMark"]
+18:null
+1e:[["$","title","0",{"children":"吴锦源 · 嘎嘎多多 | 作品与发明"}],["$","meta","1",{"name":"description","content":"吴锦源的作品与发明档案：108 条短视频、15 件可旋转的发明模型，还有发明家咕嘎的工作台。新媒体运营 / 短视频编导作品集。"}],["$","meta","2",{"name":"author","content":"吴锦源"}],["$","meta","3",{"name":"keywords","content":"吴锦源,嘎嘎多多,gagadodo,新媒体运营,短视频编导,作品集,VHS 录像带,3D 发明"}],["$","meta","4",{"name":"creator","content":"吴锦源"}],["$","meta","5",{"property":"og:title","content":"吴锦源 · 嘎嘎多多 | 作品与发明"}],["$","meta","6",{"property":"og:description","content":"5 色贴纸人物、108 条作品（作品网格 / VHS 录像带墙可切换）、15 件 3D 发明——吴锦源的新媒体运营 / 短视频编导作品集。"}],["$","meta","7",{"property":"og:url","content":"https://gagadodo.com/"}],["$","meta","8",{"property":"og:site_name","content":"gagadodo · 嘎嘎多多"}],["$","meta","9",{"property":"og:locale","content":"zh_CN"}],["$","meta","10",{"property":"og:image","content":"https://gagadodo.com/media/og.jpg"}],["$","meta","11",{"property":"og:image:width","content":"1200"}],["$","meta","12",{"property":"og:image:height","content":"630"}],["$","meta","13",{"property":"og:image:alt","content":"gagadodo · 作品与发明"}],["$","meta","14",{"property":"og:type","content":"website"}],["$","meta","15",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","16",{"name":"twitter:title","content":"吴锦源 · 嘎嘎多多 | 作品与发明"}],["$","meta","17",{"name":"twitter:description","content":"5 色贴纸人物、108 条作品（网格 / VHS 可切换）、15 件 3D 发明。"}],["$","meta","18",{"name":"twitter:image","content":"https://gagadodo.com/media/og.jpg"}],["$","link","19",{"rel":"icon","href":"/media/avatar.jpg","type":"image/jpeg","sizes":"300x300"}],["$","link","20",{"rel":"apple-touch-icon","href":"/media/avatar.jpg"}],["$","$L20","21",{}]]

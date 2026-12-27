@@ -1,0 +1,79 @@
+1:"$Sreact.fragment"
+2:"static/chunks/470-414d0c2a6afc0eeb.js"
+3:"static/chunks/15-17c2f5c1e869aa70.js"
+4:"static/chunks/app/layout-410292f9e2e158d0.js"
+5:"LanguageProvider"
+6:I[8632,["470","$2","15","$3","177","$4"],"$5"]
+7:I[5956,["470","$2","15","$3","177","$4"],"AudioProvider"]
+8:"InteractionFeedback"
+9:I[7699,["470","$2","15","$3","177","$4"],"$8"]
+a:I[4262,["470","$2","15","$3","177","$4"],"SiteHeader"]
+b:I[4582,[],""]
+c:I[4044,[],""]
+d:"static/chunks/app/not-found-d5a0e268e06fef3c.js"
+e:I[1189,["470","$2","15","$3","345","$d"],"default"]
+f:I[9074,["470","$2","15","$3","177","$4"],"SiteFooter"]
+16:"static/chunks/app/colophon/page-3da500e7903f8b88.js"
+17:I[1216,["470","$2","265","$16"],"LegalPage"]
+3d:"ViewportBoundary"
+3e:I[8911,[],"$3d"]
+3f:"MetadataBoundary"
+40:I[8911,[],"$3f"]
+41:"$Sreact.suspense"
+42:I[4782,[],"IconMark"]
+:HL["/_next/static/css/52a5d0f60c7b3114.css","style"]
+:HL["/_next/static/css/9281a1e20413e8fb.css","style"]
+:HL["/_next/static/css/221db3bde1e827d1.css","style"]
+:HL["/_next/static/css/5e206b7b6f9001d0.css","style"]
+11:X
+14:X
+14:C
+15:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L17",null,{"title":"制作说明","titleEn":"Making the site","updated":"2026-12-27","english":[["$","p",null,{"children":"These are my production notes for the portfolio, from building the models to choosing what appears in the archive."}],["$","h2",null,{"children":"Design and development"}],["$","ul",null,{"children":[["$","li",null,{"children":"The site uses the Next.js 16 App Router, React 19 and TypeScript."}],["$","li",null,{"children":"I made the models in Blender 5.2. Three.js, React Three Fiber and Drei handle loading, lighting and rotation in the browser."}],["$","li",null,{"children":"Each character has six skeletal animation clips. Three.js blends between them and controls blinking and smiling."}],["$","li",null,{"children":"Custom CSS Modules and shared design variables define the layout and visual style."}]]}],["$","h2",null,{"children":"Models"}],["$","p",null,{"children":["Blender Python scripts build the two characters and 15 inventions and export them as GLB files. The project keeps the full models and previews in ",["$","code",null,{"children":"assets"}]," and loads models as needed. The room panorama combines a reference photograph at the front with sides and a back built in Blender."]}],["$","p",null,{"children":"My model uses front, profile and back photos as references and keeps my thin-framed glasses and blue-gray hoodie. Guga wears a penguin hood, a light bulb by her bangs and a bow tie. Drag either character or any invention on the workbench to turn it around."}],["$","h2",null,{"children":"Channel data"}],["$","ul",null,{"children":[["$","li",null,{"children":["The Bilibili archive includes titles, video IDs, covers, views, likes and saves for ",108," films, plus channel followers, as of ","2026-12-26","."]}],["$","li",null,{"children":["The Douyin snapshot covers ",152," films, 140K likes and ","6,695"," followers. The source records include no combined view count."]}],["$","li",null,{"children":"The site reads local JSON snapshots. Figures stay fixed between updates."}]]}],"$L18","$L19","$L1a","$L1b","$L1c","$L1d","$L1e","$L1f","$L20","$L21","$L22","$L23","$L24"],"children":["$L25","$L26","$L27","$L28","$L29","$L2a","$L2b","$L2c","$L2d","$L2e","$L2f","$L30","$L31","$L32","$L33","$L34","$L35","$L36","$L37","$L38","$L39"]}],["$L3a"],"$L3b"]}],"p":"$@3c","v":null,"s":"$11"}}]]
+12:[["children",{"s":"colophon","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","template":["$","$Lc",null,{}]}]]}],"p":"$@13","v":"$14","s":"$11"},"c":"$Q15"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/52a5d0f60c7b3114.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/css/9281a1e20413e8fb.css","precedence":"next"}],["$","link","2",{"rel":"stylesheet","href":"/_next/static/css/221db3bde1e827d1.css","precedence":"next"}]],["$","html",null,{"lang":"zh-CN","className":"__variable_772c6b __variable_db03b3","children":["$","body",null,{"children":[["$","$L6",null,{"children":["$","$L7",null,{"children":[["$","$L9",null,{}],["$","$La",null,{}],["$","main",null,{"id":"main","children":["$","$Lb",null,{"parallelRouterKey":"children","template":["$","$Lc",null,{}],"notFound":[["$","$Le",null,{}],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/5e206b7b6f9001d0.css","precedence":"next"}]]]}]}],["$","$Lf",null,{}]]}]}],["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebSite\",\"@id\":\"https://gagadodo.com/#website\",\"url\":\"https://gagadodo.com\",\"name\":\"gagadodo · 嘎嘎多多\",\"description\":\"人物贴纸、108 条作品（网格 / VHS 可切换）、15 件 3D 发明。\",\"inLanguage\":[\"zh-CN\",\"en\"],\"publisher\":{\"@id\":\"https://gagadodo.com/#person\"}},{\"@type\":\"Person\",\"@id\":\"https://gagadodo.com/#person\",\"name\":\"吴锦源\",\"alternateName\":[\"嘎嘎多多\",\"gagadodo\"],\"url\":\"https://gagadodo.com\",\"image\":\"https://gagadodo.com/media/og.jpg\",\"jobTitle\":\"新媒体运营 / 短视频编导\",\"email\":\"mailto:jenyuan2026@163.com\",\"sameAs\":[\"https://space.bilibili.com/190822498\",\"https://www.douyin.com/user/MS4wLjABAAAAx_3gBTTym65DeJTDe1sBSKrd123c99LfKx75ios42xabI6CCDQm1K3EXrnYGwxQ2?from_tab_name=main\"],\"knowsAbout\":[\"新媒体运营\",\"短视频编导\",\"3D 动画\",\"角色设定\",\"AI 动画工作流\"]}]}"}}]]}]}]]}],"p":"$@10","v":null,"s":"$11"},"c":"$Q12"},"h":{"r":["$","$1","h",{"children":[null,["$","$L3e",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#2856f0"}]]}],["$","$L40",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$41",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"制作说明 | 吴锦源 · 嘎嘎多多"}],["$","meta","1",{"name":"description","content":"gagadodo.com 的技术、模型、声音、字体和数据说明。"}],["$","meta","2",{"name":"author","content":"吴锦源"}],["$","meta","3",{"name":"keywords","content":"吴锦源,嘎嘎多多,gagadodo,新媒体运营,短视频编导,作品集,VHS 录像带,3D 发明"}],["$","meta","4",{"name":"creator","content":"吴锦源"}],["$","meta","5",{"property":"og:title","content":"吴锦源 · 嘎嘎多多 | 作品与发明"}],["$","meta","6",{"property":"og:description","content":"5 色贴纸人物、108 条作品（作品网格 / VHS 录像带墙可切换）、15 件 3D 发明——吴锦源的新媒体运营 / 短视频编导作品集。"}],["$","meta","7",{"property":"og:url","content":"https://gagadodo.com/"}],["$","meta","8",{"property":"og:site_name","content":"gagadodo · 嘎嘎多多"}],["$","meta","9",{"property":"og:locale","content":"zh_CN"}],["$","meta","10",{"property":"og:image","content":"https://gagadodo.com/media/og.jpg"}],["$","meta","11",{"property":"og:image:width","content":"1200"}],["$","meta","12",{"property":"og:image:height","content":"630"}],["$","meta","13",{"property":"og:image:alt","content":"gagadodo · 作品与发明"}],["$","meta","14",{"property":"og:type","content":"website"}],["$","meta","15",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","16",{"name":"twitter:title","content":"吴锦源 · 嘎嘎多多 | 作品与发明"}],["$","meta","17",{"name":"twitter:description","content":"5 色贴纸人物、108 条作品（网格 / VHS 可切换）、15 件 3D 发明。"}],["$","meta","18",{"name":"twitter:image","content":"https://gagadodo.com/media/og.jpg"}],["$","link","19",{"rel":"icon","href":"/media/avatar.jpg","type":"image/jpeg","sizes":"300x300"}],["$","link","20",{"rel":"apple-touch-icon","href":"/media/avatar.jpg"}],["$","$L42","21",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@43","v":null,"s":"$11"}},"u":"$@44","b":"qNqVmaoYAof2NDxucLjfU"}
+45:I[8911,[],"OutletBoundary"]
+:HL["/_next/static/css/4808bac8fd357a61.css","style"]
+18:["$","h2",null,{"children":"Prompts and stories"}]
+19:["$","p",null,{"children":"The archive includes production prompts for 102 films and story material for 73. Of those, 52 come from the original episode outlines and scripts. The other 21 summarize the premise, core conflict or plot notes in the prompts. I’m adapting the drafts into prose and filling gaps in the archive."}]
+1a:["$","h2",null,{"children":"Sound"}]
+1b:["$","p",null,{"children":"Play ten upbeat tracks from the Gagadodo collection in sequence or on shuffle. Choose Film Club at the end of the list to hear the original score. Guga’s recorded voice and the invention effects have a separate switch."}]
+1c:["$","h2",null,{"children":"Typefaces"}]
+1d:["$","ul",null,{"children":[["$","li",null,{"children":"Smiley Sans for Chinese headlines (OFL 1.1)"}],["$","li",null,{"children":"System fonts for Chinese body text"}],["$","li",null,{"children":"Space Grotesk for English and numerals (OFL 1.1)"}]]}]
+1e:["$","p",null,{"children":"Next.js hosts the web fonts locally, so your browser never has to request them from Google Fonts."}]
+1f:["$","h2",null,{"children":"Sources and licensing"}]
+20:["$","p",null,{"children":["The Guga & Doro channel supplied the covers. Twelve have color editions designed for this site. The models were made for the portfolio. Music credits are listed separately. Open-source components belong to their authors. See ",["$","a",null,{"href":"/copyright","children":"copyright and sources"}]," for details."]}]
+21:["$","h2",null,{"children":"Current edition"}]
+22:["$","p",null,{"children":"December 2026, blue edition. Browse the film grid or the VHS shelf, then try all 15 inventions on the workbench."}]
+23:["$","h2",null,{"children":"Contact"}]
+24:["$","p",null,{"children":["$","a",null,{"href":"mailto:jenyuan2026@163.com","children":"jenyuan2026@163.com"}]}]
+25:["$","p",null,{"children":"这是一份关于“这个网站是怎么做出来的”的说明。想改版的时候，我也会先回来看看这一页。"}]
+26:["$","h2",null,{"children":"页面与技术"}]
+27:["$","ul",null,{"children":[["$","li",null,{"children":"框架：Next.js 16（App Router）/ React 19 / TypeScript。"}],["$","li",null,{"children":"3D：Blender 5.2 制作模型，网页端用 Three.js、React Three Fiber 和 Drei 加载、打光和控制旋转。"}],["$","li",null,{"children":"动作：每个角色都有六段骨骼动画。网页通过 Three.js 混合动作，并控制眨眼和微笑。"}],["$","li",null,{"children":"样式：手写 CSS Modules 与全局设计变量；没有套用现成 UI 模板。"}]]}]
+28:["$","h2",null,{"children":"模型"}]
+29:["$","p",null,{"children":["吴锦源和发明家咕嘎的 3D 角色、15 件发明道具都由 Blender Python 脚本搭建，再导出为 GLB。完整模型和预览图保存在项目的"," ",["$","code",null,{"children":"assets"}]," 目录；网页按需加载模型。房间正面使用原始参考照片，侧面和背面以 Blender 补景，统一预渲染为全景图。"]}]
+2a:["$","p",null,{"children":"吴锦源的形象参考了正面、侧面和背面照片，保留了细框眼镜和蓝灰色卫衣。咕嘎戴着企鹅帽，刘海旁别着灯泡，胸前系着蝴蝶结。两个人物和工作台上的 15 件发明均可拖动查看。"}]
+2b:["$","h2",null,{"children":"数据"}]
+2c:["$","ul",null,{"children":[["$","li",null,{"children":["B 站 108 条作品的标题、BVID、封面、播放、点赞、收藏、粉丝等数据截至 ","2026-12-26","。"]}],["$","li",null,{"children":["抖音账号记录了 ",152," 条作品、","14.0 万"," 次获赞和 ","6,695"," 位粉丝。现有记录未提供总播放量。"]}],["$","li",null,{"children":"数据保存在网站本地的 JSON 里，页面不实时请求 B 站 API；所以页面上的快照不会自动更新。"}]]}]
+2d:["$","h2",null,{"children":"提示词与故事"}]
+2e:["$","p",null,{"children":"作品抽屉里的提示词从本地创作文档中抽取，目前覆盖 102 条；故事内容覆盖 73 条，其中 52 条来自《原创剧集》与对应的剧本文档，21 条是从提示词里的「一句话故事 / 核心冲突 / 整体剧情脉络」抽出的故事梗概。它们仍然带着创作说明和镜头感，下一轮会继续做小说化改写，并补齐剩余条目。"}]
+2f:["$","h2",null,{"children":"声音"}]
+30:["$","p",null,{"children":"十首欢快的配乐来自「嘎嘎多多」小剧场曲库，支持顺序和随机播放。《旧日放映厅》保留在列表末尾，点选即可收听。咕嘎的叫声剪自角色原声，可与发明音效一起独立开关。"}]
+31:["$","h2",null,{"children":"字体"}]
+32:["$","ul",null,{"children":[["$","li",null,{"children":"Smiley Sans / 得意黑（中文大字，OFL 1.1）"}],["$","li",null,{"children":"系统中文字体（正文）"}],["$","li",null,{"children":"Space Grotesk（英文和数字，OFL 1.1）"}]]}]
+33:["$","p",null,{"children":"字体由 Next.js 自托管，不向 Google Fonts 发起运行时请求。"}]
+34:["$","h2",null,{"children":"素材与许可"}]
+35:["$","p",null,{"children":["作品封面来自“咕咕嘎嘎与 Doro”账号，其中 12 张为本站设计的彩色版。3D 模型为本站制作，配乐和开源组件的权利归各自作者。更完整的说明见"," ",["$","a",null,{"href":"/copyright","children":"版权与素材说明"}],"。"]}]
+36:["$","h2",null,{"children":"当前版本"}]
+37:["$","p",null,{"children":"2026.12 蓝色版。录像带可在网格和书脊墙之间切换，发明档案馆的 15 件道具都能单独试机。"}]
+38:["$","h2",null,{"children":"联系"}]
+39:["$","p",null,{"children":["$","a",null,{"href":"mailto:jenyuan2026@163.com","children":"jenyuan2026@163.com"}]}]
+3a:["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/4808bac8fd357a61.css","precedence":"next"}]
+3b:["$","$L45",null,{"children":["$","$41",null,{"name":"Next.MetadataOutlet","children":"$@46"}]}]
+11:300
+46:null
+44:true
+11:C
+13:"$undefined"
+10:"$undefined"
+43:"$undefined"
+3c:"$undefined"

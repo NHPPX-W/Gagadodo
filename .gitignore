@@ -1,0 +1,51 @@
+# ---------------------------------------------------------------
+# gagadodo.com 静态站 · Git ignore
+# 注意：models/、audio/、media/、content/、_next/ 都是网站运行必需，
+# 不要忽略这些目录（本站没有用 Git LFS；单文件都 < 100 MB）。
+# ---------------------------------------------------------------
+
+# OS / 文件管理器
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+TemporaryItems/
+
+# 编辑器 / 工具
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 日志 / 临时文件
+*.log
+*.tmp
+*.temp
+*.bak
+
+# 依赖 / 构建缓存（若以后把源码或构建工具放进来）
+node_modules/
+.next/
+.cache/
+__pycache__/
+*.pyc
+.vercel/
+.turbo/
+
+# 本地环境变量 / 密钥（绝不提交）
+.env
+.env.*
+!.env.example
+
+# 压缩包（部署包应放在仓库外，避免仓库膨胀）
+*.zip
+*.7z
+*.rar
+
+# QA / 临时产物
+qa/
