@@ -78,3 +78,15 @@ git add -A && git commit -m "..." && git push
 - 原始未压缩模型备份：`02-网站与建模工程/assets/web-models-uncompressed-v9/`（24.2 MB）。
 - 原始图片备份：`02-网站与建模工程/assets/image-originals-v9/`。
 - 基准/结果：`qa/perf/before-live-mobile.json`、`after-live-mobile.json`、`after-live-desktop2.json`、`v12-*.png`、`live-*.png`。
+
+---
+
+## v10 追加（2026-12-28）：人物层/作品层/简历/模型加载与数据
+
+- **3D 再降负**：Hero DPR ≤1.3（低端/移动 ≤1.0）、灯 4/3 盏、滚动翻板块暂停、premium 才预热/预编译；Inventions DPR ≤1.25/1.0、低端关抗锯齿、房间球体 40×24/28×16、低端不预热邻居、粒子降频。全部 15 件发明、360°、演示、自动旋转、索引、搜索、音效保留。
+- **加载体验**：Hero/Inventions 加载时显示 `guga-thinking.webp` + “咕嘎还在想… / Guga is still thinking…” 浮层；ready 后浮层淡出、canvas opacity+scale+blur 渐入；失败回退海报。封面统一 `CoverImage`：占位图 + fade/scale 渐入 + 错误回退；首屏 eager，其余 lazy。
+- **新增素材体积**：英文封面 85 张（约 1.73 MB，720×405 WebP）、更早抖音封面 44 张（约 0.68 MB）；均为按需 lazy，仅当前页可见封面加载。`resume-en.pdf` 约 0.6 MB，`resume.pdf` 约 0.8 MB（新版排版）。
+- **数据**：中文 108 B 站 + 44 更早抖音 = 152；英文 85 TikTok；中文/英文统计数据、代表作排序见 `/works` 与 `src/lib/works.ts`。B 站代表作=views 降序（现有 15 部恰为 views Top 15）；TikTok 代表作=views 优先、likes 次序。
+- **缓存**：站点根新增 `_headers`：`/_next/static`、`/draco` 1 年 immutable；`/models` 30 天；`/media`、`/audio` 7 天；`/content` 1 天（stale-while-revalidate）。Cloudflare 静态资源/Pages 会读取；若宿主不识别，用 Cache Rules 配同样路径。
+- **验证**：`npx tsc --noEmit` 通过；导出 586 文件（约 38 MB zip）；本地 Playwright 1440/390 中英：优先代表作、英文 TikTok、更早抖音 44、封面占位、Ep51（无 matchedBvid）抽屉、TikTok 抽屉、简历中英与 PDF、版权页/页脚非官方声明；**0 console error / 0 4xx**。`/resume` 预取 404 已通过 `prefetch={false}` 修复。
+- **未做/待确认**：声音来源与其余 9 首 BGM 授权核对；中文手机/微信是否公开；Cloudflare 双域名优选 IP（需第二域名）；`www` 解析；线上 Lighthouse 复测（网络侧由用户处理）。
