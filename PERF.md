@@ -103,3 +103,16 @@ git add -A && git commit -m "..." && git push
 - **新资源**：新 GLB 两套、12 张新海报/图标（transparent WebP）；旧资源备份 `assets/characters/old-v10/`。
 - 已知：Guga 鳍根内下缘仍有少量边条（限制角度后不明显）；尾根背面轻微折面；高保真面数较高；声音/BGM 授权、双域名优选 IP 仍待后续。
 - 交付路径：项目从 D 盘移至 `E:\Gagadodo`；文档/脚本内路径引用已改为 E:。
+
+---
+
+## v12 追加（2026-12-29）：新绑定的吴锦源 / T-pose 咕嘎（换三视图尾）+ 放大 + 交互细节
+
+- **新吴锦源**：源 `已绑定 吴锦源.glb`（448.5 MB，T-pose，UE 66 骨，含 30 指骨，2×8K 贴图）→ 84,000 tri / 66 骨 / 1.09 MB GLB；去掉 Icosphere；×0.01 米制；T-pose 烘焙成双臂自然下垂 rest（上臂 ±70° + 前臂旋前 roll +46° + 肘/腕微调 + 手指自然微屈）；主骨按合同改名，保留手指骨；albedo 2048 + normal 1024 JPEG；Draco。手部：修好掌心朝前/拇指权重疑虑（拇指隔离最大位移 2.3 mm）；红痕为源贴图非权重拉花；安全手势=张掌/摊手/半握/左拇指点赞，避免紧拳/捏合/右拇指大角度。
+- **新咕嘎**：源 `咕嘎t pose .fbx`（T-pose，1.96M tri，4×8K 贴图）+ `三视图咕嘎.fbx` 中间 Guga 的同款**蓬松尾**；替换原细弯管尾并绑定（Root/Body/Head/Fin.L/FinTip.L/Fin.R/FinTip.R/Tail/TailTip/Foot.L/R）；臂/鳍烘焙成自然下垂 rest；窄肩企鹅轮廓；尾保留蓬松但**缩小到 0.72、向下弧 9°**，尾根埋入后腰、弧线连接；最终 262,309 tri / 3.45 MB；尾材质统一平滑 Tail/TailTip（Body 只保留隐藏根环）→ **摆尾/转圈不再裂层**；多轮修复腹裂/尾根/领圈/肩宽。
+- **显示放大**：角色高度 2.54 → 约 2.90（+14%）；重调 pivot/相机/黄圈/平台/近景/移动端，头顶不顶 header。
+- **交互细节**：Wu 9 区（head/hair/armL/armR/handL/handR/torso/legs/feet）+ Guga 10 区（hair/hat/beak/head/belly/bowtie/finL/finR/tail/feet）；hover tooltip 部位名、点击 ripple、同区连点轮换两套动作；**Spin** 按钮与 **Surprise** 随机；**双击人物**彩蛋（Wu Egg / Guga Egg）；鼠标 idle 跟随头部 ±6–7°；拖拽惯性/身体微倾；键盘 1–6；手指细节（安全）；保留所有旧功能。
+- **模型 URL** 统一 `?v=14`（新 Wu/Guga/图标/海报）；新 GLB 在 `models/`，新海报 12 张 1450 透明 WebP 在 `media/characters/`；旧 v11 资源备份 `assets/characters/v11-backup/`。
+- **验收**：0 console error / 0 4xx；Wu 9/9、Guga 10/10 部位（含背面 tail）；TailWag/TailTwirl/Spin 尾不再裂层（尾权重审计：tail-dom 40,707、body-dom 12,021 隐藏根环、mixed 0）；手指 Conservative ON；无残缺。
+- **路径**：整个项目迁至 `E:\Gagadodo`（脚本/文档引用改 E:；D 盘不保留）。
+- 已知：Guga 262k tri（低端默认海报/手动 3D）；尾根与后腰仍有轻微材质分界（物理无缝、视觉边界弱）；鳍大幅度仍有限（≤30°）；Wu 紧握拳/捏合/右拇指大角度不建议；中文首页已无电话/微信（仅简历保留）。
