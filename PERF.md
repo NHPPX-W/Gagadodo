@@ -116,3 +116,52 @@ git add -A && git commit -m "..." && git push
 - **验收**：0 console error / 0 4xx；Wu 9/9、Guga 10/10 部位（含背面 tail）；TailWag/TailTwirl/Spin 尾不再裂层（尾权重审计：tail-dom 40,707、body-dom 12,021 隐藏根环、mixed 0）；手指 Conservative ON；无残缺。
 - **路径**：整个项目迁至 `E:\Gagadodo`（脚本/文档引用改 E:；D 盘不保留）。
 - 已知：Guga 262k tri（低端默认海报/手动 3D）；尾根与后腰仍有轻微材质分界（物理无缝、视觉边界弱）；鳍大幅度仍有限（≤30°）；Wu 紧握拳/捏合/右拇指大角度不建议；中文首页已无电话/微信（仅简历保留）。
+
+---
+
+## v13 追加（2026-12-29）：吴锦源去手骨+大臂权重、咕嘎鳍/尾/表情、模型与代码再优化
+
+**模型（同机前后）**
+| 项 | v12 | v13 |
+|---|---|---|
+| Wu tri / verts / 骨 | 84,000 / 48,613 / 66 | **50,000 / 30,814 / 21（无 Hand/指骨）** |
+| Wu GLB / 贴图 | 1.02 MB（实测 1,142,352 B）/ albedo 2048 + normal 1024 | **728,044 B（711 KB）/ albedo 1536 351 KB + normal 1024 67 KB** |
+| Wu 上臂权重 | UpperArm.L 301.3、Shoulder.L 135.3、Forearm 吃上臂 | **UpperArm.L 463.2（主导 480）/ Shoulder.L 64.8（仅肩顶）/ 前臂+手归 Forearm**；肩→肘 UpperArm 1.00 |
+| Guga tri / verts / 材质 / primitive | 262,309 / 523,197 / 2 / 2 | **114,308 / 203,239 / 1 / 1** |
+| Guga GLB / 贴图 | 3,612,616 B / 6 张 1024 | **2,971,316 B / 3 张 1024** |
+| Guga 表情 | 0 | **6 morph（Blink/Happy/WinkL/WinkR/Surprise/Smile，sparse）** |
+| Guga Fin/FinTip | Fin 主导、FinTip 平均权重 0.07 | **Fin 主导整鳍 + FinTip 远端 ~35% 主导（尖端 0.80）** |
+| Guga 尾 | 独立 Tail 材质/贴图（偏浅灰） | **并入 GugaBodyMat，与后背同色；小尾 0.72/下弧 9° 保持；Tail/TailTip 连续权重** |
+| 两模型合计 | 4.75 MB | **3.70 MB（−1.06 MB / −22%）** |
+| 完整静态包 | 40,486,348 B | **38,405,787 B（−2.08 MB / −5.1%）** |
+
+**代码优化**
+- DPR 高档 1.3→**1.2**（retina 画布 1110×1008→1024×931）；低端/移动 1.0。
+- 灯：高档 4→**3**（hemi+key+fill，去掉暖 rim）、低端 3→**2**（hemi+key）；无阴影/后处理；`stencil:false`。
+- `frameloop="always"` → **adaptive demand**：动作/拖拽/眨眼 invalidate 60fps；空闲 ~30fps；不可见/未选中暂停；骨骼采样 30Hz；只更新当前选中角色（隐藏角色跳过 pose/morph）；Guga 每帧仅 6 个 morph 值、变化时才写；复用 scratch 无每帧分配；DOM 20Hz、stats 2Hz。
+- 预取：第二角色由“首角色加载后 1.6s”改为**纯 idle ≥6.5s 且无动作**，或鼠标 hover/focus 第二个角色按钮时立即预取；低端/移动不预取。
+- 回归保留：低端/移动首屏海报、点 3D 加载、滚出/切后台暂停、Draco 自托管、加载浮层/失败回退。
+
+**实测（SwiftShader 软件渲染、1440×1000、画布 854×776；绝对帧率低，真机 GPU 更高；同环境前后）**
+| 场景 | 指标 | v12 | v13 |
+|---|---|---|---|
+| 低端 4c/4GB，点 3D | Wu 就绪 | 4,299 ms | **3,981 ms** |
+| | Guga 就绪（切换） | 9,739 ms | **6,387 ms（−34%）** |
+| | Wu 渲染 fps（__heroStats） | 20.9 | **25.3** |
+| | Guga 渲染 fps | 5.5 | **8.0（+45%）** |
+| 高端 8c/8GB，自动 3D | 自动挂载 | 2,772 ms | 2,782 ms |
+| | 首角色就绪 | 6,970 ms | **6,153 ms** |
+| | Wu fps | 12.3 | **16.3** |
+| | Guga 就绪（切换） | 19,878 ms | **13,168 ms（−34%）** |
+| | Guga fps | 2.4 | **4.1（+71%）** |
+| Retina DSF2 | Wu 就绪 | 7,843 ms | **6,573 ms** |
+| | Guga 就绪 | 22,355 ms | **13,914 ms（−38%）** |
+| | Wu fps / DPR | 10.2 / 1.3 | **14.7 / 1.2** |
+| | Guga fps | 1.8 | **3.5（+94%）** |
+| 姿态 CPU | poseMs / frame | 0.26–0.31 ms | **0.11–0.17 ms** |
+| 绘制 | Guga draw calls / tri | 2 / 262,309 | **1 / 114,308** |
+| | Wu programs / tri | 2 / 84,000 | **1 / 50,000** |
+
+- 证据：`02-网站与建模工程/qa/v31/perf-baseline.log`、`perf-baseline-stats.log`、`perf-v13.log`、`perf-v13.json`。
+- 验收：Wu 9/9 区、Guga 10/10 区；handL `HandWaveL→HandFistL` 轮换；Fin 整鳍挥动、TailWag/TailTwirl 无裂层；6 morph/自动眨眼（reduced-motion 不自动眨）；移动端 390 可点/不溢出；0 console error/0 4xx。
+- 已知：Guga 114k tri 仍偏重（低端默认海报/手动 3D）；表情为现有脸部几何形变；尾根与背部同材质同色、细看仍有高光/几何边界；`data-zones` 为旧调试投影（QA 用 `__heroPick`/hover）。
