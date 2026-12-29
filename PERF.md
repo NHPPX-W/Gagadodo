@@ -90,3 +90,16 @@ git add -A && git commit -m "..." && git push
 - **缓存**：站点根新增 `_headers`：`/_next/static`、`/draco` 1 年 immutable；`/models` 30 天；`/media`、`/audio` 7 天；`/content` 1 天（stale-while-revalidate）。Cloudflare 静态资源/Pages 会读取；若宿主不识别，用 Cache Rules 配同样路径。
 - **验证**：`npx tsc --noEmit` 通过；导出 586 文件（约 38 MB zip）；本地 Playwright 1440/390 中英：优先代表作、英文 TikTok、更早抖音 44、封面占位、Ep51（无 matchedBvid）抽屉、TikTok 抽屉、简历中英与 PDF、版权页/页脚非官方声明；**0 console error / 0 4xx**。`/resume` 预取 404 已通过 `prefetch={false}` 修复。
 - **未做/待确认**：声音来源与其余 9 首 BGM 授权核对；中文手机/微信是否公开；Cloudflare 双域名优选 IP（需第二域名）；`www` 解析；线上 Lighthouse 复测（网络侧由用户处理）。
+
+---
+
+## v11 追加（2026-12-29）：新模型绑定 / 程序化动作 / 加载与隐私
+
+- **新模型**：Wu = 55k tri / 1.4 MB / 20 骨；Guga = 287k tri / 3.44 MB / 11 骨（只保留三视图中间那只正面 Guga；高保真保留鳍/肚皮/脸薄片，仅大壳减面）。Draco + 1024 PBR 贴图 + 0 animation clip；网页程序化骨骼驱动（rest quaternion + 世界轴偏移 + slerp/spring + idle 呼吸）。
+- **动作**：Wu 5 通用 + 5 贴纸专属 + 5 部位；Guga 5 通用 + 5 贴纸专属 + 6 部位；部位点击用 SkinnedMesh raycast → 命中面 3 顶点 skinIndex/skinWeight 投票 → PART_INFO 区域；点击<6px vs 拖动区分；保留拖拽/三视图/近看/切人/贴纸/Esc/移动端。
+- **性能策略不变**：低端/移动默认海报，点 3D 才加载；高/低端 DPR、灯光、暂停策略保留；Guga 287k tri 对低端较重，依赖默认海报策略与手动 3D；Wu 上臂 ≤30°、Guga Fin ≤6°/FinTip ≤6°（保观感，避免鳍根壳分离），可爱度由 Root 弹跳/转圈、Body 摆动、Head、Tail、Foot 承担；Head yaw ≤10° 避免背面帽内浅斑。
+- **联系卡**：中文首页仅邮箱/抖音号/B站号（单行、可复制/外链）；英文邮箱/TikTok；手机/微信仅简历页；全站首页/法律页无号码字面量。
+- **加载**：RouteLoading 点击即显示（简历/法律页等），6s/15s 兜底 + 重试/关闭；/resume loading.tsx 骨架；保留 prefetch=false 避免 RSC 404。
+- **新资源**：新 GLB 两套、12 张新海报/图标（transparent WebP）；旧资源备份 `assets/characters/old-v10/`。
+- 已知：Guga 鳍根内下缘仍有少量边条（限制角度后不明显）；尾根背面轻微折面；高保真面数较高；声音/BGM 授权、双域名优选 IP 仍待后续。
+- 交付路径：项目从 D 盘移至 `E:\Gagadodo`；文档/脚本内路径引用已改为 E:。
