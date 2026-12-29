@@ -1,7 +1,7 @@
 # 性能优化说明 · gagadodo.com v10（2026-12-27）
 
 > 目标：国内/弱网、低端设备上不卡；**功能和内容不缺失**。
-> 代码位置：`D:\Gagadodo\gagadodo-launch-v9\02-网站与建模工程\site`；导出：`01-静态网站/web`；Git：`NHPPX-W/Gagadodo` 提交 `f67f47d`。
+> 代码位置：`E:\Gagadodo\gagadodo-launch-v9\02-网站与建模工程\site`；导出：`01-静态网站/web`；Git：`NHPPX-W/Gagadodo` 提交 `f67f47d`。
 
 ## 1. 结果（线上实测，2026-12-27 21:39）
 
@@ -68,7 +68,7 @@
 ## 4. 复现
 
 ```powershell
-cd "D:\Gagadodo\gagadodo-launch-v9\02-网站与建模工程"
+cd "E:\Gagadodo\gagadodo-launch-v9\02-网站与建模工程"
 python tools/export_blue.py          # 产物 dist/gagadodo-play.zip（34.6 MB）
 # 解压 gagadodo-play/web 覆盖 01-静态网站/web，保留 .git/.gitignore/.gitattributes/.nojekyll/README.md/vercel.json
 cd "..\01-静态网站\web"
