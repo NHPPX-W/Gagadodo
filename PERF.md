@@ -306,3 +306,17 @@ git add -A && git commit -m "..." && git push
 - **模型**：`guga-v151.glb` 以 old-v10 Draco 版（第一次模型的压缩同版，1,136,284 B；与 zip 原版 rest EEVEE 像素差 mean ≤0.019/255、>8 差 ≤0.005%、少 4 tri）为静态容器；静态数据与 old-v10 逐字节一致；9 joints/8 meshes/36 prims/32 materials/1 JPEG/3 morph 保留；删除原 6 段动画，19 段 CC0 名/时长与 v15 一致；全 19 段 meshZmin **+0.0034 m**；Jump Root +1.315 m、Cheer +0.408 m、Spin 原地 +360°、Wave 抬画面左鳍、WaveL 抬画面右鳍、19/19 首尾闭合。报告 `模型/ANIM-REPORT-v151-guga.md`。
 - **页面**：Guga 9 新骨契约；finL→RightFin/RightTip（画面右）、finR→LeftFin/LeftTip（画面左）；多网格 morph 组（`lift` 双通道、`blink`/`smile` 各 1）；`happy→smile .88+lift .22`、`wink→smile .68+lift .22`（无单眼 morph，降级）、`surprise→lift 1.0`、自动眨眼正常；`refinePart`/anchors 按第一次模型重校准（10/10 区稳定、背面 tail 8/8）；Guga 六张海报换回 zip 第一次版本；`?v=18`。
 - **QA**：Wu 9/9×2、Guga 10/10×2（含 finL→WaveL/Flap、finR→Wave/Flap、背面 tail→Waddle→Spin）、6 按钮、键盘、双击 Egg、Surprise、贴纸、拖拽、近景/三视图、移动端（Wu handL；Guga finL/finR/belly/feet）、reduced-motion、无片段降级（静态 rest + morph 仍可用）、页面实际加载 md5（guga 1,226,736/94b5787d、wu 1,207,044/32875b55）——全部通过。证据 `qa/v34/lead-report.md`、`02-网站与建模工程/qa/v34/v151-report.md`、`perf-v16.json`、`v16-*.log`。
+
+---
+
+# v15.1b 手腕锁定（2026-12-30，咕嘎不绑手指、手腕不动）
+
+> 用户要求："咕嘎的建模不要绑定手指，手腕不要动"。第一次 AI 咕嘎本来就没有手指骨（9 骨）；把 `LeftTip`/`RightTip`（鳍尖=手腕）在全部 19 段中锁死 rest，只保留肩部 `LeftFin`/`RightFin` 驱动整片鳍刚性摆动。**只改动画通道，静态数据不变。**
+
+- **最终模型**：`models/guga.glb` = `guga-v151b.glb` **1,196,024 B / md5 `d2e8d338b32e1bf2fd9b0150a739e3a1`**（比 v15.1 的 1,226,736 B 少 30,712 B，纯通道减少）；Wu 不变 1,207,044 B / `32875b55…`；`?v=19`（避免旧 guga.glb 缓存）。
+- **通道**：15 个片段（Flap, Fly, Wave, WaveL, Dance, Jump, Nod, Shake, ThumbsUp, Bow, Cheer, Spin, March, Crouch, Strut）×2 骨 = **30 条 LeftTip/RightTip rotation 通道删除**；19 段剩余鳍尖通道 0；其余非鳍尖通道与 v151 逐项哈希相同；静态数据（9 joints/8 meshes/36 prims/154,430 tri/32 材质/1 JPEG/3 morph/Draco 686,047 B）与 v151 逐字节一致；19 段名/顺序/时长不变。
+- **数值**：19 段逐帧 LeftTip/RightTip 局部旋转相对单位 **0.00000°**、位移 **0.000000 m**；全 19 段 meshZmin 仍 **+0.0034 m**；Jump Root +1.315 m/末帧回 0；Cheer +0.408 m；Spin 原地 +360°；19/19 首尾闭合 0.000°（与 v151 相同，无回退）。
+- **观感**：Wave/WaveL 由"鳍尖上折挥手"变为**整片直鳍从肩侧举保持再放下**；Flap/Cheer/Dance 鳍变直；ThumbsUp 为侧举保持；鳍根/尾根/头颈无裂不穿身；rest/材质/脸/Spin/Bow 不变。对照 `模型/out/v16b_guga_verify/sheets/`（before v151 / after v151b）；报告 `模型/ANIM-REPORT-v151-guga.md`（§0bis）。
+- **页面 QA**：19 段/morph `lift/blink/smile`（channels lift2/blink1/smile1）；挥手→Wave、finL 画面右→WaveL、finR 画面左→Wave、背面 tail→Waddle→Spin、Egg→Dance+surprise、Surprise→lift、自动眨眼计数增长；6 按钮/键盘/贴纸/拖拽/近景/三视图/移动端（Wu handL；Guga finL→WaveL、belly→Jump）/reduced/降级；0 console error / 0 个 4xx；请求 wu 1,207,044、guga 1,196,024；`__heroStats` 155,386 tri / 37 calls（模型 154,430 tri/36 prims，渲染统计口径）。源码仅 `?v=18→19`（Hero/characters/StickerWall/InventionEffects 15:41:37），`CharacterStage`/`characterActions` 仍 15:08:04。
+- **打包**：15:43:20 → `dist/gagadodo-play.zip` **37,850,446 B**（v15.1 为 37,863,340 B）；588 文件；index `v=19` 6 处、v18/17/16/15=0。**性能**与 v15.1 同档（GLB 更小 30 KB；tri 154,430；37 draw calls；SwiftShader ready/fps 未观察到差异，沿用 `qa/v34/perf-v16.json` 作为同机参考）。
+- **证据**：`qa/v34/lead_v151b_qa.py` / `lead-v151b-qa.log`、`lead_v151b_retest.py` / `lead-v151b-retest.log`、`qa/v34/v151b-*.log/.png`；模型 `模型/out/guga-v151b.glb`、`guga-v151b-animated.blend`、`v16b_guga_verify/`；说明 `v15.1b-手腕锁定说明.md`。
