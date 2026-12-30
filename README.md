@@ -1,7 +1,9 @@
-# gagadodo.com · 嘎嘎多多 / 吴锦源（Ryan Wu）作品站（v15 静态版）
+# gagadodo.com · 嘎嘎多多 / 吴锦源（Ryan Wu）作品站（v15.1 静态版）
 
 > 吴锦源（Ryan Wu）的个人求职作品集 + 嘎嘎多多 / 咕嘎（Guga）宇宙档案馆。  
 > 本仓库根目录即网站根目录（`index.html` 在根），可直接部署到任意静态主机。  
+> **v15.1（2026-12-30，咕嘎模型更正）**：v15 误用了 v13b 咕嘎；**正确模型是 `gagadodo-static.zip` 里第一次 AI 建模的咕嘎**（`models/guga.glb` 5,690,252 B / md5 `73b1a363…`，154,434 tri、**9 骨** Root/BodyGroup/HeadGroup/LeftFin/LeftTip/RightFin/RightTip/TailGroup/FeetGroup、8 网格/36 primitive/32 材质/1 张 1024 JPEG、morph `Brow:Lift`+`Portrait:Blink,Smile,Lift`）。v15.1 用其 Draco 压缩同模型（old-v10，1,136,284 B，与 zip 原版逐像素几乎一致，少 4 tri）作静态容器，**删除原 6 段内置动画**，把现有 19 段 CC0 动作重定向到 9 骨 rig：`guga.glb` **1,226,736 B / md5 `94b5787d…`**、154,430 tri、3 morph（页面 blink/smile/lift）；页面适配新骨名、多网格 morph、表达式降级（happy→Smile+Lift、wink→Smile+Lift、surprise→Lift、无单眼 wink）、新拾取阈值与 Guga 海报换回 zip 第一次版本；`wu.glb` 保持 1,207,044 B / `32875b55…`；`?v=18`。详见 `v15.1-更正说明.md`。
+>
 > **v15（2026-12-30）**：**吴锦源先蒙皮→再绑定骨骼**重做（`work/v15_wu_skin.py` 在中性网格上从零算权重 + 12 次 Laplacian 平滑，再由 `v15_wu_bind.py` 建 18 骨并绑定；18 骨、48,438 tri 不变，v14.1 脸/颈修复保留）；**17 段动作优化**（Wave/WaveL 改用 RobotExpressive 屈肘挥手、ThumbsUp 屈肘举手示意、Robot 来源段叠 jsg idle 下身、Bow 幅度减半、Cheer 肩/躯干加强；仍 100% CC0 预设、无手写关键帧）；**咕嘎只换回之前 AI 建模的 v13b 模型**（114,308 tri / 11 骨 / 3×1024 JPEG / 6 morph，`guga.glb` **3,100,748 B**，19 段 CC0 动作重新承接到 AI 骨架，含颈部俯仰限幅与 Body 接地以适配旧模型头/身叠合壳）；`wu.glb` **1,207,044 B**；`?v=17`；Guga 海报换回 AI 版。详见 `v15-更新说明.md`、`qa/v33/lead-report.md`。
 >
 > **v14（2026-12-30）**：**换成新的 S-pose 模型并重新绑定**——吴锦源 `吴锦源 s pose.fbx`（48,438 tri，**18 骨**，无手/指骨，`wu.glb` **1,146,156 B**，含 17 段动画）与咕嘎 `咕嘎s pose.fbx`（49,126 tri，**11 骨**，`guga.glb` **1,820,368 B**，含 19 段动画 + 6 个表情 morph）；**咕嘎头部贴图补色**（masked-Gaussian 低频颜色归一，消除灰白斑驳，保留五官/缝线/灯泡/黄喙）；**所有动作 100% 改为 GitHub 公开 CC0 预设动作**（johnisking/free-3d-game-animations humanoid/bird、three.js RobotExpressive）下载后重定向 + 左右镜像，**不再有自写关键帧**；网页改用 Three.js `AnimationMixer` 播放 GLB 内嵌片段，删除程序化动画层（`characterActions.ts` 107 KB→15 KB）。模型/资源 URL 版本 `?v=16`。详见根目录 `v14-更新说明.md`、`模型/RIG-REPORT-v14.md`、`qa/v32/lead-report.md`。
@@ -34,7 +36,7 @@
 | `_headers` | Cloudflare Workers/Pages 静态资源与 Vercel 可识别的缓存头配置（见下） |
 | `vercel.json` | Vercel 备用缓存头（历史；当前线上以 Cloudflare 为准） |
 | `.nojekyll`、`.gitignore`、`.gitattributes` | GitHub Pages 兼容与仓库卫生 |
-| `PERF.md` | 性能优化前后记录（v9–v15；v15 见文末） |
+| `PERF.md` | 性能优化前后记录（v9–v15.1；v15.1 见文末） |
 
 **没有放进仓库的**：源码工程、Blender 源文件、参考资料、剪辑素材、源音频、宣传片工程。
 

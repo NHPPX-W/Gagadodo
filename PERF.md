@@ -263,3 +263,46 @@ git add -A && git commit -m "..." && git push
 - Wu 9/9 部位 × 2 变体、Guga 10/10 部位（AI 版）全部通过；6 按钮、键盘、双击 Egg、Surprise、贴纸、拖拽、三视图/近景、移动端（Wu handL、Guga finL/finR/belly/feet）、无片段降级、reduced-motion 全过；**0 console error / 0 个 4xx**；页面实测加载 `wu.glb?v=17` 1,207,044（32875b55…）、`guga.glb?v=17` 3,100,748（ce819710…）。
 - 证据：`qa/v33/lead-report.md`（lead 独立验收+性能）、`02-网站与建模工程/qa/v33/v15-report.md`（hero）、`v15-final-wu.log`、`v15-wu-variants.log`、`v15-guga-final.log`、`v15-mobile.log`、`v15-guga-mobile.log`、`v15-fallback.log`、`v15-reduced-motion.log`、`v15-loaded-assets.log`、`perf-v15.log/.json`。
 - 模型/动作报告：`模型/RIG-REPORT-v15-wu.md`、`模型/ANIM-REPORT-v15-wu.md`、`模型/ANIM-REPORT-v15-guga.md`；更新说明 `v15-更新说明.md`。
+
+---
+
+# v15.1 性能与加载（2026-12-30，咕嘎模型更正）
+
+> v15 的咕嘎误用了 v13b（11 骨/114,308 tri/3 贴图/6 morph）；v15.1 改为 `gagadodo-static.zip` 里**第一次 AI 建模的咕嘎**（154,434 tri，9 骨，8 网格/36 primitive/32 材质/1 JPEG，3 morph）。Wu 保持 v15（18 骨/17 段/48,438 tri）。`?v=18`。数据 `02-网站与建模工程/qa/v34/perf-v16.json`（Chrome SwiftShader 1440×1000；仅同机相对比较）。
+
+## 1. 资源变化（v15 → v15.1）
+
+| 项 | v15（v13b AI 咕嘎） | **v15.1（第一次 AI 咕嘎）** |
+|---|---|---|
+| `models/guga.glb` | 3,100,748 B / 114,308 tri / 11 骨 / 1 mesh | **1,226,736 B（−60%）** / **154,430 tri** / **9 骨** / 8 meshes / 36 primitives |
+| guga 材质/贴图 | 1 材质 / 3 张 1024 JPEG | **32 材质 / 1 张 1024 JPEG（100,922 B）** + COLOR_0 顶点色 |
+| guga morph | 6（Blink,Happy,WinkL,WinkR,Surprise,Smile） | **3**（Brow:Lift + Portrait:Blink,Smile,Lift；页面 blink/smile/lift） |
+| guga 动画 | 19 段 CC0 | 19 段同名/同长 CC0（原模型自带 6 段已删除） |
+| 浏览器 draw calls | 1 | **37**（36 primitive + 1；`__heroStats` 实测） |
+| 浏览器统计 tri | 114,308 | **155,386**（GLB 154,430；差 956 为渲染统计口径） |
+| `models/wu.glb` | 1,207,044 B / 48,438 tri | 不变 |
+| 两角色合计 | 4,307,792 B | **2,433,780 B（−43.5%）** |
+| 打包 zip | 38,845,544 B | **37,863,340 B（−982,204）** |
+| 落地页 JS 传输/解码 | 525,742 / 1,853,672 | 525,860 / 1,854,087（≈不变） |
+
+## 2. 实测（SwiftShader，1440×1000；hero `perf-v16.json`）
+
+| 场景 | 指标 | v14 | v15 | **v15.1** |
+|---|---|---|---|---|
+| 低端 4c/4GB，海报→点 3D | Wu ready / idle fps | 3.01 s / 19.0 | 2.83 / 18.7 | **2.85 s / 18.2** |
+| | Guga ready / fps | 3.88 s / 19.9 | 4.96 / 7.6 | **4.92 s / 8.9** |
+| 高端 8c/8GB，自动 3D | 进 3D / 首角色 ready | 2.74 / 5.23 s | 2.73 / 5.09 s | 2.78 / **5.22 s** |
+| | Wu fps | 4.6*（干扰） | 9.6 | **10.3** |
+| | Guga ready / fps | 5.81 s / 12.5 | 8.19 / 4.0 | **8.24 s / 4.0** |
+| Retina DSF2，自动 3D | 首角色 ready | 5.44 s | 5.33 s | 5.32 s |
+| | Wu / Guga fps | — / 10.6 | 8.2 / 3.3 | **8.5 / 3.3** |
+| | Guga ready | 4.85 s | 9.24 s | 9.29 s |
+
+- **结论**：v15.1 的 Guga GLB 从 3.10 MB 降到 1.23 MB，但 draw calls 1→37、tri 114k→154k；**SwiftShader 下 ready/fps 与 v15 基本同档**（低端 4.92 s/8.9 fps vs 4.96 s/7.6 fps；高端 8.24 s/4.0 vs 8.19 s/4.0；Retina 9.29 s/3.3 vs 9.24 s/3.3）。相对 v14 的 49k S-pose 咕嘎仍更重，是换回第一次 AI 模型的固有成本；真机 GPU 上 37 个 draw call 的影响需实机复核（软件渲染只作同机相对比较）。
+- Wu：网格/贴图/动作未变（1.21 MB、48,438 tri），ready/fps 与 v15 同档（软件渲染/主机负载噪声）。
+
+## 3. 适配与 QA（全部通过，0 console error / 0 个 4xx）
+
+- **模型**：`guga-v151.glb` 以 old-v10 Draco 版（第一次模型的压缩同版，1,136,284 B；与 zip 原版 rest EEVEE 像素差 mean ≤0.019/255、>8 差 ≤0.005%、少 4 tri）为静态容器；静态数据与 old-v10 逐字节一致；9 joints/8 meshes/36 prims/32 materials/1 JPEG/3 morph 保留；删除原 6 段动画，19 段 CC0 名/时长与 v15 一致；全 19 段 meshZmin **+0.0034 m**；Jump Root +1.315 m、Cheer +0.408 m、Spin 原地 +360°、Wave 抬画面左鳍、WaveL 抬画面右鳍、19/19 首尾闭合。报告 `模型/ANIM-REPORT-v151-guga.md`。
+- **页面**：Guga 9 新骨契约；finL→RightFin/RightTip（画面右）、finR→LeftFin/LeftTip（画面左）；多网格 morph 组（`lift` 双通道、`blink`/`smile` 各 1）；`happy→smile .88+lift .22`、`wink→smile .68+lift .22`（无单眼 morph，降级）、`surprise→lift 1.0`、自动眨眼正常；`refinePart`/anchors 按第一次模型重校准（10/10 区稳定、背面 tail 8/8）；Guga 六张海报换回 zip 第一次版本；`?v=18`。
+- **QA**：Wu 9/9×2、Guga 10/10×2（含 finL→WaveL/Flap、finR→Wave/Flap、背面 tail→Waddle→Spin）、6 按钮、键盘、双击 Egg、Surprise、贴纸、拖拽、近景/三视图、移动端（Wu handL；Guga finL/finR/belly/feet）、reduced-motion、无片段降级（静态 rest + morph 仍可用）、页面实际加载 md5（guga 1,226,736/94b5787d、wu 1,207,044/32875b55）——全部通过。证据 `qa/v34/lead-report.md`、`02-网站与建模工程/qa/v34/v151-report.md`、`perf-v16.json`、`v16-*.log`。
