@@ -5,4 +5,4 @@
 :HL["/media/characters/wu-hero.webp?blue=9","image",{"fetchPriority":"high"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"GSp0v0OHnGCf28DAvrHv4","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"f_Al8mDRsTIiZjEiilbwg","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

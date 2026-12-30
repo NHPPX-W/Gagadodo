@@ -1,7 +1,9 @@
-# gagadodo.com · 嘎嘎多多 / 吴锦源（Ryan Wu）作品站（v13 静态版）
+# gagadodo.com · 嘎嘎多多 / 吴锦源（Ryan Wu）作品站（v14 静态版）
 
 > 吴锦源（Ryan Wu）的个人求职作品集 + 嘎嘎多多 / 咕嘎（Guga）宇宙档案馆。  
 > 本仓库根目录即网站根目录（`index.html` 在根），可直接部署到任意静态主机。  
+> **v14（2026-12-30）**：**换成新的 S-pose 模型并重新绑定**——吴锦源 `吴锦源 s pose.fbx`（48,438 tri，**18 骨**，无手/指骨，`wu.glb` **1,146,156 B**，含 17 段动画）与咕嘎 `咕嘎s pose.fbx`（49,126 tri，**11 骨**，`guga.glb` **1,820,368 B**，含 19 段动画 + 6 个表情 morph）；**咕嘎头部贴图补色**（masked-Gaussian 低频颜色归一，消除灰白斑驳，保留五官/缝线/灯泡/黄喙）；**所有动作 100% 改为 GitHub 公开 CC0 预设动作**（johnisking/free-3d-game-animations humanoid/bird、three.js RobotExpressive）下载后重定向 + 左右镜像，**不再有自写关键帧**；网页改用 Three.js `AnimationMixer` 播放 GLB 内嵌片段，删除程序化动画层（`characterActions.ts` 107 KB→15 KB）。模型/资源 URL 版本 `?v=16`。详见根目录 `v14-更新说明.md`、`模型/RIG-REPORT-v14.md`、`qa/v32/lead-report.md`。
+>
 > **v13（2026-12-29）**：**吴锦源骨骼重做**——去掉 `Hand.L/R` 与全部手指/leaf 骨（66→**21 骨**），手掌/手指并入 `Forearm`，按肩→肘→腕重刷权重（`UpperArm` 真正主导上臂/袖子，`Shoulder` 只肩顶；v12 是 `Forearm` 吃掉上臂）；**50k tri / 711 KB**，albedo 1536；网页动作改用肩+上臂+前臂整条链驱动，`Wave/Show/Cheer/HandWaveL/R` 等**大臂明显抬起**（`?v=15`）。**咕嘎 v13b**——鳍根内收下移、肩/胸 ×0.92、rest 放松低垂不耸肩；重排 `Fin/FinTip` 骨与权重（Fin 主导整鳍、FinTip 远端 35% 主导），**整条鳍从肩膀挥动+鳍尖弯折**；**尾巴并入身体同一 mesh/材质**（UV 映射到后背黑布料区、与背同色，删除独立 Tail 材质/4 张副本贴图），小尾 0.72+下弧 9°、摆尾无裂层；新增 **6 个表情 morph**（`Blink/Happy/WinkL/WinkR/Surprise/Smile`），网页自动眨眼、动作联动表情；**114,308 tri / 2.83 MB / 1 材质 / 1 draw**。**性能**：DPR 1.2、灯 3/2、demand 自适应（动作 60fps/空闲 ~30fps）、骨骼 30Hz、预取延后到 ≥6.5s idle 或 hover、只更新当前角色；两模型合计 4.75 MB→3.70 MB；软渲染实测切咕嘎 9.74→6.39s（低端）/19.9→13.2s（高端）、咕嘎 fps 5.5→8.0 / 2.4→4.1，0 error。角色显示高度约 2.90、放大保留；9 区/10 区点击、Spin/惊喜/双击 Egg/贴纸/三视图/近看/移动端/加载浮层/低端海报全部保留；联系卡/隐私沿用（中文邮箱+抖音+B站；英文邮箱+TikTok；电话/微信仅简历）。项目位于 **`E:\Gagadodo`**。详见根目录 `v13-更新说明.md`、`模型/RIG-REPORT-v13-wu.md`、`模型/RIG-REPORT-v13-guga.md`、`qa/v31/v13-report.md` 及 `v12-更新说明.md`。
 
 ## 这个版本有什么
@@ -30,7 +32,7 @@
 | `_headers` | Cloudflare Workers/Pages 静态资源与 Vercel 可识别的缓存头配置（见下） |
 | `vercel.json` | Vercel 备用缓存头（历史；当前线上以 Cloudflare 为准） |
 | `.nojekyll`、`.gitignore`、`.gitattributes` | GitHub Pages 兼容与仓库卫生 |
-| `PERF.md` | 性能优化前后记录（v9–v13） |
+| `PERF.md` | 性能优化前后记录（v9–v14；v14 见文末） |
 
 **没有放进仓库的**：源码工程、Blender 源文件、参考资料、剪辑素材、源音频、宣传片工程。
 

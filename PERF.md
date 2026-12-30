@@ -165,3 +165,60 @@ git add -A && git commit -m "..." && git push
 - 证据：`02-网站与建模工程/qa/v31/perf-baseline.log`、`perf-baseline-stats.log`、`perf-v13.log`、`perf-v13.json`。
 - 验收：Wu 9/9 区、Guga 10/10 区；handL `HandWaveL→HandFistL` 轮换；Fin 整鳍挥动、TailWag/TailTwirl 无裂层；6 morph/自动眨眼（reduced-motion 不自动眨）；移动端 390 可点/不溢出；0 console error/0 4xx。
 - 已知：Guga 114k tri 仍偏重（低端默认海报/手动 3D）；表情为现有脸部几何形变；尾根与背部同材质同色、细看仍有高光/几何边界；`data-zones` 为旧调试投影（QA 用 `__heroPick`/hover）。
+
+---
+
+# v14 性能与加载（2026-12-30）
+
+> 同机 Chrome SwiftShader 软件渲染 1440×1000。绝对值只用于同机相对比较，不代表真实 GPU 设备。数据来源：hero `02-网站与建模工程/qa/v32/perf-v14.json` vs `qa/v31/perf-v13.json`；lead 独立同机对比 `qa/v32/lead-perf-compare.jsonl`。
+
+## 1. 模型/代码变化
+
+| 项 | v13 | v14 |
+|---|---|---|
+| `models/wu.glb` / tri | 728,044 B / 50,000 | **1,146,156 B（+57%，含 17 段动画）** / 48,438 |
+| `models/guga.glb` / tri | 2,971,316 B / 114,308 | **1,820,368 B（−39%，含 19 段动画+6 morph）** / 49,126（−57%） |
+| 两角色 GLB 合计 | 3,699,360 B | **2,966,524 B（−19.8%）** |
+| 两角色 tri 合计 | 164,308 | **97,564（−40.6%）** |
+| `src/lib/characterActions.ts` | 109,217 B | **15,395 B** |
+| 落地页 JS（v14） | — | 14 脚本 525,725 B 传输 / 1,853,578 B 解码（含 draco wrapper） |
+| 静态 JS `_next/static` | 39 文件 2,375 KiB raw / 702 KiB gzip | **2,311 KiB raw / 688 KiB gzip**；页面 chunk 318→256 KiB |
+| 打包 zip | 38,405,787 B | **38,262,147 B** |
+| 贴图 | Wu albedo 1536 | Wu albedo 2048 q88 + normal 1024 q92；Guga albedo 2048（头部补色）+ normal 1024 |
+| Draco | — | Wu 270,314 B；Guga 949,012 B；自托管解码器 wasm 192,420 B 不变 |
+
+## 2. 代码改动
+
+- 网页动画改用 Three.js `AnimationMixer`：直接采样 GLB 内嵌的 17/19 段 CC0 预设片段；删除全部程序化姿态/关键帧层（107 KB→15 KB）；只更新当前角色的 mixer（空闲约 30fps、动作按需）。
+- 保留 v13 降负策略：DPR 高档 1.2 / 低端 1.0；灯 3/2；无阴影/后处理；`frameloop` demand 自适应；第二角色 ≥6.5s idle 或悬停预取；低端/移动默认海报、点击 3D 才加载；加载浮层、失败回退；`CharacterStage` 动态 import。
+- 新增：触屏 `pointerdown` 记住部位、`pointerup` 拾取为空时回退（避免 Idle 中手移走导致 tap 落空）；手部 capsule 半径 = `Forearm` 长度×0.55（覆盖手+腕+袖口末端）。
+
+## 3. 实测加载/帧率（v13 → v14）
+
+**hero 记录（`qa/v32/perf-v14.json`）**
+| 场景 | 指标 | v13 | v14 |
+|---|---|---|---|
+| 低端 4c/4GB、海报→点 3D | Wu ready / idle fps | 3.98 s / 25.3 | **3.01 s** / 19.0 |
+| 低端 4c/4GB、海报→点 3D | Guga ready / fps | 6.39 s / 8.0 | **3.88 s** / **19.9** |
+| 高端 8c/8GB、自动 3D | 进 3D / 首角色 ready | 2.78 s / 6.15 s | 2.74 s / **5.23 s** |
+| 高端 8c/8GB、自动 3D | Guga ready / fps | 13.17 s / 4.1 | **5.81 s** / **12.5** |
+| 高端 8c/8GB、自动 3D | Wu idle fps | 16.3 | 4.6*（采样与 Guga 预热重叠 + 宿主负载；rAF 10.7、samples=5，不作稳定对比） |
+| Retina DSF 2、自动 3D | 首角色 ready / Guga ready | 6.57 s / 13.91 s | **5.44 s** / **4.85 s** |
+| Retina DSF 2、自动 3D | Guga fps | 3.5 | **10.6**（DPR 1.2 / 1024×931 与 v13 相同） |
+| 每帧 JS 姿态计算 | poseMs | 0.11–0.15 ms | **无**（指标已移除） |
+
+**lead 独立同机对比（`qa/v32/lead-perf-compare.jsonl`，13:40，两版顺序各测一轮）**
+| 场景 | v13 ready | v14 ready | v13 fps | v14 fps |
+|---|---|---|---|---|
+| 低端、点 3D | Wu 4,207 ms / Guga 7,240 ms | Wu 4,455 ms / Guga **5,243 ms** | Wu 24.4 / Guga 7.2 | Wu 13.2 / Guga **13.8** |
+| 高端、自动 3D | Wu 6,180 ms / Guga 16,555 ms | Wu 7,306 ms / Guga **6,355 ms** | Wu 14.9 / Guga 3.2 | Wu 7.4 / Guga **10.9** |
+| Retina DSF2、自动 3D | Wu 9,236 ms / Guga 15,489 ms | Wu **5,584 ms** / Guga **5,754 ms** | Wu 9.8 / Guga 3.2 | Wu 7.8 / Guga **9.0** |
+
+- 两轮测量均 0 console error，请求均为 200（`wu.glb` 1,146,156 / `guga.glb` 1,820,368 / draco wasm 192,420）。
+- **结论**：Guga 收益稳定且大（ready −28%~−63%，fps ×1.9–3.4）；Wu 的 ready 有快有慢（软件渲染下与缓存/预取/宿主机负载相关），**Wu idle fps 下降是实际代价**（hero 19.0 vs 25.3；lead 13.2 vs 24.4）：新 Wu 贴图 2048 + 17 段动画的 mixer 开销在 SwiftShader 下更重；真实 GPU 上帧率上限由 60fps rAF 决定，此差异以软件渲染相对值为准。
+- Lead 终验：Wu ready 5.67 s（13:13 build，同脚本 v13 6.78 s）；Guga 切换 4.04 s（v13 13.06 s）；13:25 build：Wu ready 5.07 s 桌面 / 5.42 s 移动、Guga 切换 3.72 s、0 error。
+
+## 4. 证据
+
+- `02-网站与建模工程/qa/v32/perf-v14.log` / `perf-v14.json`、`qa/v31/perf-v13.json`、`qa/v32/lead-final-desktop.log`、`lead-retest.log`、`lead-perf-compare.jsonl`、`qa/v32/lead-report.md`。
+- 模型/动画报告：`模型/RIG-REPORT-v14*.md`、`模型/ANIM-REPORT-v14-*.md`、`模型/anims/README.md`（来源/许可/片段清单/UI 映射）；更新说明 `v14-更新说明.md`。
