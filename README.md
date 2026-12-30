@@ -1,7 +1,9 @@
-# gagadodo.com · 嘎嘎多多 / 吴锦源（Ryan Wu）作品站（v15.1b 静态版）
+# gagadodo.com · 嘎嘎多多 / 吴锦源（Ryan Wu）作品站（v15.1c 静态版）
 
 > 吴锦源（Ryan Wu）的个人求职作品集 + 嘎嘎多多 / 咕嘎（Guga）宇宙档案馆。  
 > 本仓库根目录即网站根目录（`index.html` 在根），可直接部署到任意静态主机。  
+> **v15.1c（2026-12-30，咕嘎转圈时双脚随身体一起转）**：修复 Spin 只有身体转、FeetGroup 不转的问题——第一次 AI 咕嘎的 FeetGroup 与 BodyGroup 是 Root 下的兄弟骨，原 Spin 只给 BodyGroup +360° 偏航。现在在 `Spin` 里新增 1 条 `FeetGroup.rotation` 通道（31 帧，取 BodyGroup 偏航、零 pitch/roll，双脚保持水平）；数据验证身体/脚偏航每帧差 ≤0.00001°、脚偏航 -18°→342° 累计 **+360°**、首末相同；其余 18 段与静态数据逐字节不变。`guga.glb` **1,196,848 B / md5 `7daf75a8d4eaa12ddf8482ee07ecfa7c`**；`?v=20`。详见 `v15.1c-转圈说明.md`。
+>
 > **v15.1b（2026-12-30，咕嘎不绑手指、手腕不动）**：第一次 AI 咕嘎本来就没有手指骨（9 骨）；将鳍尖 `LeftTip`/`RightTip`（相当于手腕）在**全部 19 段**中锁死 rest——删除 15 个片段共 30 条 rotation 通道，只保留肩部 `LeftFin`/`RightFin` 驱动**整片鳍从肩刚性摆动**；静态数据与 v15.1 逐字节一致，19 段名称/时长不变，`guga.glb` **1,196,024 B / md5 `d2e8d338b32e1bf2fd9b0150a739e3a1`**；`?v=19`（避免旧缓存）；Wu 未动。代价：Wave/WaveL 变为"抬鳍侧举保持再放下"（无鳍尖上下摆），ThumbsUp 为侧举保持；仍 100% CC0 动作。详见 `v15.1b-手腕锁定说明.md`。
 >
 > **v15.1（2026-12-30，咕嘎模型更正）**：v15 误用了 v13b 咕嘎；**正确模型是 `gagadodo-static.zip` 里第一次 AI 建模的咕嘎**（`models/guga.glb` 5,690,252 B / md5 `73b1a363…`，154,434 tri、**9 骨** Root/BodyGroup/HeadGroup/LeftFin/LeftTip/RightFin/RightTip/TailGroup/FeetGroup、8 网格/36 primitive/32 材质/1 张 1024 JPEG、morph `Brow:Lift`+`Portrait:Blink,Smile,Lift`）。v15.1 用其 Draco 压缩同模型（old-v10，1,136,284 B，与 zip 原版逐像素几乎一致，少 4 tri）作静态容器，**删除原 6 段内置动画**，把现有 19 段 CC0 动作重定向到 9 骨 rig：`guga.glb` **1,226,736 B / md5 `94b5787d…`**、154,430 tri、3 morph（页面 blink/smile/lift）；页面适配新骨名、多网格 morph、表达式降级（happy→Smile+Lift、wink→Smile+Lift、surprise→Lift、无单眼 wink）、新拾取阈值与 Guga 海报换回 zip 第一次版本；`wu.glb` 保持 1,207,044 B / `32875b55…`；`?v=18`。详见 `v15.1-更正说明.md`。
@@ -38,7 +40,7 @@
 | `_headers` | Cloudflare Workers/Pages 静态资源与 Vercel 可识别的缓存头配置（见下） |
 | `vercel.json` | Vercel 备用缓存头（历史；当前线上以 Cloudflare 为准） |
 | `.nojekyll`、`.gitignore`、`.gitattributes` | GitHub Pages 兼容与仓库卫生 |
-| `PERF.md` | 性能优化前后记录（v9–v15.1b；v15.1b 见文末） |
+| `PERF.md` | 性能优化前后记录（v9–v15.1c；v15.1c 见文末） |
 
 **没有放进仓库的**：源码工程、Blender 源文件、参考资料、剪辑素材、源音频、宣传片工程。
 

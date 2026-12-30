@@ -320,3 +320,16 @@ git add -A && git commit -m "..." && git push
 - **页面 QA**：19 段/morph `lift/blink/smile`（channels lift2/blink1/smile1）；挥手→Wave、finL 画面右→WaveL、finR 画面左→Wave、背面 tail→Waddle→Spin、Egg→Dance+surprise、Surprise→lift、自动眨眼计数增长；6 按钮/键盘/贴纸/拖拽/近景/三视图/移动端（Wu handL；Guga finL→WaveL、belly→Jump）/reduced/降级；0 console error / 0 个 4xx；请求 wu 1,207,044、guga 1,196,024；`__heroStats` 155,386 tri / 37 calls（模型 154,430 tri/36 prims，渲染统计口径）。源码仅 `?v=18→19`（Hero/characters/StickerWall/InventionEffects 15:41:37），`CharacterStage`/`characterActions` 仍 15:08:04。
 - **打包**：15:43:20 → `dist/gagadodo-play.zip` **37,850,446 B**（v15.1 为 37,863,340 B）；588 文件；index `v=19` 6 处、v18/17/16/15=0。**性能**与 v15.1 同档（GLB 更小 30 KB；tri 154,430；37 draw calls；SwiftShader ready/fps 未观察到差异，沿用 `qa/v34/perf-v16.json` 作为同机参考）。
 - **证据**：`qa/v34/lead_v151b_qa.py` / `lead-v151b-qa.log`、`lead_v151b_retest.py` / `lead-v151b-retest.log`、`qa/v34/v151b-*.log/.png`；模型 `模型/out/guga-v151b.glb`、`guga-v151b-animated.blend`、`v16b_guga_verify/`；说明 `v15.1b-手腕锁定说明.md`。
+
+---
+
+# v15.1c 转圈双脚随身体（2026-12-30）
+
+> 用户反馈："咕嘎转圈圈的时候脚要和身体一起转，这个转圈圈脚都没动，只有身体转。"原因：第一次 AI 咕嘎的 `FeetGroup` 是 Root 下的独立兄弟骨（不在 BodyGroup 下），`Spin` 只给 BodyGroup +360°。
+
+- **改法**：只在 `Spin` 里新增 1 条 `FeetGroup.rotation`（31 帧，1.0s）：取 `BodyGroup` 旋转的偏航分量（本地 Z）、置 x=y=0（保持脚水平），与 Body 同步转整圈；其余 18 段动画、静态几何/材质/贴图/morph/权重/rest 全部不变（与 v15.1b 逐字节一致）。`Spin` 通道 5→6（BodyGroup T/R、HeadGroup R、LeftFin R、RightFin R、FeetGroup R）；总通道 102→103。
+- **最终模型**：`models/guga.glb` = `guga-v151c.glb` **1,196,848 B / md5 `7daf75a8d4eaa12ddf8482ee07ecfa7c`**（比 v15.1b +824 B：新 accessor/bufferView/sampler/channel 的 JSON 与 496 B 四元数数据）；Wu 不变 1,207,044 B / `32875b55…`；`?v=20`（避免旧缓存）。
+- **数据验证（Lead）**：`Spin` 31 帧中 Body 与 Feet 的偏航每帧差最大 **0.00001°**；脚偏航 f0 −18°→f24 342°（累计 **+360°**）、f30 回 −18°，首末相同；脚四元数 x=y=0（无俯仰/横滚，保持水平）；FeetGroup 原点 xy 位移 0、z 高度不变；静态 JSON/二进制前缀与 v151b 相同；其余 18 段动画完全相同；19 段名/时长不变；9 joints/154,430 tri/32 材质/1 JPEG/3 morph。
+- **页面 QA**：键盘 6 / 「转圈」按钮均能进入 `Spin` 并在 1.0s 后回 Idle；0 console error / 0 个 4xx；`guga.glb?v=20` 1,196,848/7daf75a8、`wu.glb?v=20` 1,207,044/32875b55；`__heroStats` 155,386 tri / 37 calls 不变；`qa/v35/lead-v151c-state.log`、`qa/v34/v151c-*.json/.log`（hero Blender 审计：v151b 脚偏航 0°→v151c 脚偏航 −18°→342°、脚原点位移 0、脚竖直高度不变）。
+- **打包**：16:10:17 → `dist/gagadodo-play.zip` **37,850,678 B**（588 文件；index `v=20` 6 处、v19/18/17=0）。性能与 v15.1b 同档（只增加 1 条骨旋转通道；模型略大 824 B）。
+- **证据**：`模型/work/v16c_spin_feet.py`（补丁）、`v16c_verify.py`、`模型/out/guga-v151c.glb`；`qa/v35/lead_v151c_spin.py`/`lead-v151c-spin.log`、`lead_v151c_state.py`/`lead-v151c-state.log`；hero `qa/v34/v151c-spin-blender.json`、`v151c-spin-channels.json`、`v151c-audit.json`、`v151c-report.md`；说明 `v15.1c-转圈说明.md`。
