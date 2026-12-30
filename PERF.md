@@ -222,3 +222,44 @@ git add -A && git commit -m "..." && git push
 
 - `02-网站与建模工程/qa/v32/perf-v14.log` / `perf-v14.json`、`qa/v31/perf-v13.json`、`qa/v32/lead-final-desktop.log`、`lead-retest.log`、`lead-perf-compare.jsonl`、`qa/v32/lead-report.md`。
 - 模型/动画报告：`模型/RIG-REPORT-v14*.md`、`模型/ANIM-REPORT-v14-*.md`、`模型/anims/README.md`（来源/许可/片段清单/UI 映射）；更新说明 `v14-更新说明.md`。
+
+---
+
+# v15 性能与加载（2026-12-30）
+
+> v15 = 吴锦源「先蒙皮→再绑定」+ 动作优化；咕嘎**只换回之前 AI 建模的 v13b 模型**（保留 19 段 CC0 动作/6 morph/交互）。页面外观未改版，仅模型/动作、`?v=17` 与 Guga AI 海报。宣传片按用户指示暂停。数据：`02-网站与建模工程/qa/v33/perf-v15.json`（Chrome SwiftShader 1440×1000；仅同机相对比较）。
+
+## 1. 资源变化（v14 → v15）
+
+| 项 | v14 | v15 |
+|---|---|---|
+| `models/wu.glb` | 1,146,156 B / 48,438 tri / 18 骨 / 17 段 | **1,207,044 B** / 48,438 tri / 18 骨 / 17 段（md5 32875b55…） |
+| `models/guga.glb` | 1,820,368 B / 49,126 tri / 11 骨（S-pose）/ 6 morph | **3,100,748 B（+70%）** / **114,308 tri（+133%）** / 11 骨（AI v13b）/ 6 morph（md5 ce819710…） |
+| 两角色 GLB 合计 | 2,966,524 B | **4,307,792 B（+45.2%）** |
+| 两角色 tri 合计 | 97,564 | **162,746（+66.8%）** |
+| Guga 贴图 | 2048 base + normal | 3 × 1024 JPEG（baseColor 122,059 / normal 25,998 / MR 40,372；与 v13b 逐字节一致） |
+| Guga 材质 | doubleSided=false | **doubleSided=true**（v13b base 原样；KHR_materials_specular + MR） |
+| Wu 贴图/材质 | albedo 2048 + normal 1024；doubleSided=true | 不变 |
+| 静态 JS | 2,311 KiB raw / 688 KiB gzip | 未增（仅 query/版本变化；构建时间 14:24:49） |
+| 打包 zip | 38,262,147 B | **38,845,544 B（+583,397）** |
+
+## 2. 实测（v14 → v15）
+
+| 场景 | 指标 | v14 | v15 |
+|---|---|---|---|
+| 低端 4c/4GB，海报→点 3D | Wu ready / fps | 3.01 s / 19.0 | **2.83 s / 18.7** |
+| | Guga ready / fps | 3.88 s / 19.9 | **4.96 s / 7.6** |
+| 高端 8c/8GB，自动 3D | 进 3D / 首角色 ready | 2.74 s / 5.23 s | 2.73 s / **5.09 s** |
+| | Wu fps | 4.6*（采样受干扰） | 9.6 |
+| | Guga ready / fps | 5.81 s / 12.5 | **8.19 s / 4.0** |
+| Retina DSF2，自动 3D | 首角色 ready | 5.44 s | 5.33 s |
+| | Wu / Guga fps | — / 10.6 | 8.2 / **3.3** |
+| | Guga ready | 4.85 s | **9.24 s** |
+
+- Wu：网格/贴图未变（48,438 tri / 1.21 MB），渲染负载不变，ready/fps 与 v14 同量级（软件渲染与主机负载波动；不宣称提升）。
+- Guga：换回 AI 模型后明显变重（114k tri、3 张 1024、3.10 MB）——SwiftShader 下 ready 3.88/5.81/4.85 s → 4.96/8.19/9.24 s，fps 19.9/12.5/10.6 → 7.6/4.0/3.3。**这是用户明确选择"只换回 AI 模型"的直接代价**（v13 同款模型时同量级）；真机 GPU 会快得多，页面保留低端海报/点击 3D、延后预取、DRACO、DPR 1.2/1.0 等策略。本次按要求未擅自对 AI 咕嘎减面/降贴图；若要压性能，可后续做保脸减面或降贴图。
+
+## 3. 稳定性 / QA
+- Wu 9/9 部位 × 2 变体、Guga 10/10 部位（AI 版）全部通过；6 按钮、键盘、双击 Egg、Surprise、贴纸、拖拽、三视图/近景、移动端（Wu handL、Guga finL/finR/belly/feet）、无片段降级、reduced-motion 全过；**0 console error / 0 个 4xx**；页面实测加载 `wu.glb?v=17` 1,207,044（32875b55…）、`guga.glb?v=17` 3,100,748（ce819710…）。
+- 证据：`qa/v33/lead-report.md`（lead 独立验收+性能）、`02-网站与建模工程/qa/v33/v15-report.md`（hero）、`v15-final-wu.log`、`v15-wu-variants.log`、`v15-guga-final.log`、`v15-mobile.log`、`v15-guga-mobile.log`、`v15-fallback.log`、`v15-reduced-motion.log`、`v15-loaded-assets.log`、`perf-v15.log/.json`。
+- 模型/动作报告：`模型/RIG-REPORT-v15-wu.md`、`模型/ANIM-REPORT-v15-wu.md`、`模型/ANIM-REPORT-v15-guga.md`；更新说明 `v15-更新说明.md`。
