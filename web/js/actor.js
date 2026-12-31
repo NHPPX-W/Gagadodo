@@ -55,6 +55,11 @@ export function createActor(host, low, onError) {
     ratio = 1,
     blink = 0,
     slow = 0;
+  /* Both characters stay decoded and on the GPU once seen. A switch only
+     swaps the visible model — no fetch, Draco decode, shader compile or
+     poster flash on the second visit. */
+  const cache = new Map();
+  const warmed = new Set();
   function schedule() {
     if (!gone && model && visible && !document.hidden && !raf) raf = requestAnimationFrame(draw);
   }
@@ -216,67 +221,126 @@ export function createActor(host, low, onError) {
     });
     schedule();
   }
-  function release() {
-    if (!model) return;
-    mixer.stopAllAction();
-    mixer.uncacheRoot(model);
-    group.remove(model);
-    disposeTree(model);
-    model = clips = null;
-    actions = [];
-    morphs = [];
+  /* Load + decode + normalise one character exactly once. */
+  function prepare(who) {
+    if (cache.has(who)) return cache.get(who);
+    const job = (async () => {
+      const gltf = await loadGLB('/models/' + who + '.glb?v=19');
+      if (gone) {
+        disposeTree(gltf.scene);
+        throw new Error('actor disposed');
+      }
+      const scene = gltf.scene;
+      const bounds = new T.Box3().setFromObject(scene, true),
+        center = bounds.getCenter(new T.Vector3()),
+        size = bounds.getSize(new T.Vector3());
+      const scale = 2 / size.y;
+      scene.scale.multiplyScalar(scale);
+      scene.position.sub(center.multiplyScalar(scale));
+      const pose = [];
+      const ownMorphs = [];
+      scene.traverse((m) => {
+        pose.push([m, m.position.clone(), m.quaternion.clone(), m.scale.clone()]);
+        if (!(m instanceof T.Mesh)) return;
+        m.frustumCulled = false;
+        for (const key of ['Blink', 'Smile', 'Lift']) {
+          const index = m.morphTargetDictionary?.[key];
+          if (index != null) ownMorphs.push([m, index, key]);
+        }
+      });
+      // Mirror the lateral tracks in model space and reflect rotations in the YZ plane.
+      const list = gltf.animations.slice();
+      function variant(source, name, mirror, speed) {
+        const found = gltf.animations.find((a) => a.name === source);
+        if (!found) return;
+        const clip = found.clone();
+        clip.name = name;
+        for (const tr of clip.tracks) {
+          tr.scale(speed);
+          if (!mirror) continue;
+          tr.name = tr.name.replace(
+            /(Left|Right|[LR](?=\.quaternion))/g,
+            (a) => ({ L: 'R', R: 'L', Left: 'Right', Right: 'Left' })[a],
+          );
+          if (tr.name.endsWith('.quaternion'))
+            for (let i = 0; i < tr.values.length; i += 4) {
+              tr.values[i + 1] *= -1;
+              tr.values[i + 2] *= -1;
+            }
+        }
+        clip.resetDuration();
+        list.push(clip);
+      }
+      variant('Show', 'Present', true, 1.055);
+      if (who === 'wu') variant('Explain', 'ExplainRight', true, 1);
+      variant('Look', 'Review', false, 1.035);
+      variant('Nod', 'Acknowledge', true, 1.26);
+      return {
+        who,
+        model: scene,
+        clips: list,
+        morphs: ownMorphs,
+        head: scene.getObjectByName(who === 'wu' ? 'Head' : 'HeadGroup'),
+        pose,
+      };
+    })();
+    cache.set(who, job);
+    job.catch(() => {
+      if (cache.get(who) === job) cache.delete(who);
+    });
+    return job;
+  }
+  function resetPose(rig) {
+    for (const [node, position, quaternion, scale] of rig.pose) {
+      node.position.copy(position);
+      node.quaternion.copy(quaternion);
+      node.scale.copy(scale);
+    }
+  }
+  /* Compile the spare character's shaders and upload its textures while the
+     current one keeps rendering. The warm frame is overwritten immediately,
+     so it never reaches the screen but makes the next switch a plain swap. */
+  function warm(rig) {
+    if (gone || !model || warmed.has(rig.who)) return;
+    warmed.add(rig.who);
+    scene.add(rig.model);
+    try {
+      renderer.compile(scene, cam);
+      renderer.render(scene, cam);
+    } catch {}
+    scene.remove(rig.model);
+    try {
+      renderer.render(scene, cam);
+    } catch {}
+  }
+  function preload(who) {
+    if (gone || (who === person && model)) return Promise.resolve(true);
+    return prepare(who)
+      .then((rig) => {
+        if (gone) return false;
+        if (model && person !== who) warm(rig);
+        return true;
+      })
+      .catch(() => false);
   }
   async function select(who) {
     const seq = ++id;
-    const gltf = await loadGLB('/models/' + who + '.glb?v=18');
-    if (gone || seq !== id) {
-      disposeTree(gltf.scene);
-      return false;
+    const rig = await prepare(who);
+    if (gone || seq !== id) return false;
+    if (model) {
+      mixer?.stopAllAction();
+      group.remove(model);
     }
-    release();
+    resetPose(rig);
     person = who;
-    model = gltf.scene;
-    const bounds = new T.Box3().setFromObject(model, true),
-      center = bounds.getCenter(new T.Vector3()),
-      size = bounds.getSize(new T.Vector3());
-    const scale = 2 / size.y;
-    model.scale.multiplyScalar(scale);
-    model.position.sub(center.multiplyScalar(scale));
-    group.add(model);
-    model.traverse((m) => {
-      if (m.isMesh) m.frustumCulled = false;
-      for (const key of ['Blink', 'Smile', 'Lift']) {
-        const index = m.morphTargetDictionary?.[key];
-        if (index != null) morphs.push([m, index, key]);
-      }
-    });
+    host.dataset.actor = who;
+    model = rig.model;
+    morphs = rig.morphs;
+    head = rig.head;
     mixer = new T.AnimationMixer(model);
-    clips = Object.fromEntries(gltf.animations.map((a) => [a.name, mixer.clipAction(a)]));
-    // Mirror the lateral tracks in model space and reflect rotations in the YZ plane.
-    function variant(source, name, mirror, speed) {
-      const clip = gltf.animations.find((a) => a.name === source).clone();
-      clip.name = name;
-      for (const tr of clip.tracks) {
-        tr.scale(speed);
-        if (!mirror) continue;
-        tr.name = tr.name.replace(
-          /(Left|Right|[LR](?=\.quaternion))/g,
-          (a) => ({ L: 'R', R: 'L', Left: 'Right', Right: 'Left' })[a],
-        );
-        if (tr.name.endsWith('.quaternion'))
-          for (let i = 0; i < tr.values.length; i += 4) {
-            tr.values[i + 1] *= -1;
-            tr.values[i + 2] *= -1;
-          }
-      }
-      clip.resetDuration();
-      clips[name] = mixer.clipAction(clip);
-    }
-    variant('Show', 'Present', true, 1.055);
-    if (person === 'wu') variant('Explain', 'ExplainRight', true, 1);
-    variant('Look', 'Review', false, 1.035);
-    variant('Nod', 'Acknowledge', true, 1.26);
-    head = model.getObjectByName(person === 'wu' ? 'Head' : 'HeadGroup');
+    clips = Object.fromEntries(rig.clips.map((a) => [a.name, mixer.clipAction(a)]));
+    actions = [];
+    group.add(model);
     if (head) restQ.copy(head.quaternion);
     gazeX = gazeY = wantX = wantY = 0;
     idle = clips.Idle?.play();
@@ -302,6 +366,7 @@ export function createActor(host, low, onError) {
   window.addEventListener('pageshow', wake);
   return {
     select,
+    preload,
     act,
     focus(x, y) {
       if (motion.matches) return;
@@ -333,7 +398,20 @@ export function createActor(host, low, onError) {
       canvas.removeEventListener('webglcontextlost', lost);
       document.removeEventListener('visibilitychange', wake);
       window.removeEventListener('pageshow', wake);
-      release();
+      if (model) {
+        mixer?.stopAllAction();
+        group.remove(model);
+      }
+      for (const job of cache.values())
+        job
+          .then((rig) => {
+            if (rig.model !== model) disposeTree(rig.model);
+          })
+          .catch(() => {});
+      if (model) disposeTree(model);
+      model = clips = null;
+      actions = [];
+      morphs = [];
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

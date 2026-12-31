@@ -17,6 +17,7 @@ import {
   nameOf,
   external,
   offline,
+  motion,
 } from './core.js';
 const cats = {
   小剧场: ['本編', '본편'],
@@ -48,11 +49,7 @@ const pad = (n) => String(n).padStart(2, '0');
 const duration = (s) => (s ? '<time>' + Math.floor(s / 60) + ':' + pad(s % 60) + '</time>' : '');
 const btn = (url, text) =>
   '<a class="btn light" href="' + esc(url) + '" ' + external + '>' + esc(text) + icon('out') + '</a>';
-const details = txt('档案|Details|詳細|상세'),
-  saved = txt('已在本机保存|Saved on this device|端末に保存しました|이 기기에 저장했습니다');
-const cannot = txt(
-  '无法保存，请检查浏览器的存储权限|Storage unavailable. Check your browser settings.|保存できません。ブラウザの設定をご確認ください|브라우저 저장 권한을 확인해 주세요',
-);
+const details = txt('档案|Details|詳細|상세');
 const all = txt('全部|All|すべて|전체'),
   featured = txt('代表作|Highlights|注目作|대표작'),
   older = txt('早期抖音|Early Douyin|初期作品|초기작');
@@ -63,7 +60,6 @@ const sortNames = {
   favorites: '收藏量|Saves|保存数|저장 수',
   comments: '评论数|Comments|コメント|댓글',
   duration: '时长|Duration|長さ|길이',
-  rating: '我的评分|My rating|自分の評価|내 평점',
 };
 const compact = new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 1 });
 function summary(v) {
@@ -96,15 +92,21 @@ function summary(v) {
     '</div>'
   );
 }
-export function createLibrary(videos, items, openLab) {
+export function createLibrary(videos, items, openLab, notes = {}) {
   const list = $('#list'),
     pages = $('#pages'),
     filter = $('#filters'),
     query = $('#query'),
     sort = $('#sort');
-  const ratings = read('ratings-v1', {}),
-    comments = read('comments-v1', {}),
-    last = read('last-video');
+  const last = read('last-video');
+  const speakerNames = {
+    guga: '咕嘎|Guga|グガ|구가',
+    doro: 'Doro|Doro|Doro|Doro',
+    pang: '胖咕嘎|Pang Guga|パングガ|팡구가',
+    phoebe: '菲比啾比|Phoebe Chubi|フィビチュビ|피비추비',
+    nuonuo: '糯糯|Nuonuo|ヌオヌオ|누오누오',
+  };
+  const whoName = (key) => (speakerNames[key] ? txt(speakerNames[key]) : '');
   const options = new Map([
     ['all', all],
     ['featured', featured],
@@ -118,7 +120,40 @@ export function createLibrary(videos, items, openLab) {
     reverse = false,
     filtered = [],
     viewId = '';
-  const pageSize = 12;
+  /* One page of works fills the remaining height of the one-screen panel.
+     The count adapts to the real grid row height (titles can wrap). */
+  const wide = matchMedia('(min-width: 941px)');
+  let pageSize = 12,
+    refitting = false;
+  function fitPage() {
+    if (!wide.matches) {
+      if (pageSize !== 12) {
+        pageSize = 12;
+        return true;
+      }
+      return false;
+    }
+    const cards = list.querySelectorAll('.card');
+    if (!cards.length) return false;
+    const cs = getComputedStyle(list);
+    const cols = Math.max(1, cs.gridTemplateColumns.split(' ').filter(Boolean).length);
+    if (list.scrollHeight > list.clientHeight + 1 && pageSize > 1) {
+      pageSize = Math.max(1, pageSize - cols);
+      return true;
+    }
+    const gap = parseFloat(cs.rowGap) || 0;
+    let tallest = 0;
+    cards.forEach((c) => (tallest = Math.max(tallest, c.getBoundingClientRect().height)));
+    const avail = list.clientHeight;
+    if (!tallest || !avail) return false;
+    const rows = Math.max(1, Math.floor((avail + gap + 0.5) / (tallest + gap)));
+    const next = Math.max(1, Math.min(12, cols * rows));
+    if (next !== pageSize) {
+      pageSize = next;
+      return true;
+    }
+    return false;
+  }
   query.placeholder = txt('搜索片名、集数|Search titles or episodes|作品名や話数で検索|제목, 회차 검색');
   query.setAttribute('aria-label', query.placeholder);
   sort.innerHTML = Object.entries(sortNames)
@@ -164,7 +199,7 @@ export function createLibrary(videos, items, openLab) {
           .includes(needle)
       );
     });
-    const value = (v) => (key === 'rating' ? ratings[v.id] : key === 'date' ? Date.parse(v.date) : v[key]);
+    const value = (v) => (key === 'date' ? Date.parse(v.date) : v[key]);
     filtered.sort((a, b) => {
       const x = value(a),
         y = value(b);
@@ -265,6 +300,14 @@ export function createLibrary(videos, items, openLab) {
           '">' +
           icon('right') +
           '</button>';
+    if (!refitting) {
+      let guard = 0;
+      while (fitPage() && guard++ < 6) {
+        refitting = true;
+        update(keep);
+        refitting = false;
+      }
+    }
   }
   function reset(k) {
     if ($('#watch')) close(false);
@@ -300,20 +343,53 @@ export function createLibrary(videos, items, openLab) {
           ' →</button>',
       )
       .join('');
-    const docs = [
-      [
-        'prompts',
-        v.hasPrompt,
-        txt('分镜提示词|Shot prompts (ZH)|映像プロンプト（中国語）|프롬프트 (중국어)'),
-      ],
-      ['stories', v.hasStory, txt('故事脚本|Story (ZH)|脚本（中国語）|대본 (중국어)')],
-    ]
-      .map(([folder, ok, label]) =>
-        ok
-          ? '<details data-file="' + folder + '"><summary>' + label + '</summary><pre>…</pre></details>'
-          : '',
-      )
-      .join('');
+    /* 档案里直接给出简短故事与角色短评；原始提示词和完整故事初稿按需展开。 */
+    const note = notes[v.id] || {};
+    const promptDoc = v.hasPrompt
+      ? '<details class="filmDoc" data-file="prompts"><summary>' +
+        txt(
+          '分镜提示词（原始）|Storyboard prompt (original, ZH)|分镜プロンプト（原文・中国語）|스토리보드 프롬프트 (원문, 중국어)',
+        ) +
+        ' <small>' +
+        txt('点击展开|Open|開く|열기') +
+        '</small></summary><pre>…</pre></details>'
+      : note.prompt
+        ? '<div class="filmDoc"><b>' +
+          txt(
+            '画面提示词（整理版）|Visual prompt (compiled)|映像プロンプト（整理版）|장면 프롬프트 (정리본)',
+          ) +
+          '</b><p>' +
+          esc(note.prompt) +
+          '</p></div>'
+        : '';
+    const storyDoc = v.hasStory
+      ? '<details class="filmDoc" data-file="stories"><summary>' +
+        txt(
+          '故事原稿（完整）|Story draft (original, ZH)|物語の初稿（中国語）|이야기 원고 (중국어)',
+        ) +
+        ' <small>' +
+        txt('点击展开|Open|開く|열기') +
+        '</small></summary><pre>…</pre></details>'
+      : '';
+    const story = note.story
+      ? '<section class="filmStory"><h3>' +
+        txt('简短故事|Short story|あらすじ|짧은 이야기') +
+        '</h3><p>' +
+        esc(note.story) +
+        '</p></section>'
+      : '';
+    const who = speakerNames[note.speaker] ? note.speaker : '';
+    const voice = note.quote
+      ? '<figure class="filmVoice"' +
+        (who ? ' data-who="' + who + '"' : '') +
+        '><span class="voiceBadge" aria-hidden="true">' +
+        esc((whoName(who) || '·').slice(0, 1)) +
+        '</span><div><figcaption>' +
+        esc(whoName(who) || txt('角色短评|Character note|キャラのひとこと|캐릭터 한마디')) +
+        '</figcaption><blockquote>“' +
+        esc(note.quote).replaceAll('“', '‘').replaceAll('”', '’') +
+        '”</blockquote></div></figure>'
+      : '';
     const next = videos
       .filter((r) => v.series && v.series === r.series && r.order > v.order)
       .sort((a, b) => a.order - b.order)[0];
@@ -335,22 +411,17 @@ export function createLibrary(videos, items, openLab) {
         '</button></div><p>' +
         source +
         (stats ? ' · ' + stats : '') +
-        '</p><div class="row">' +
+        '</p>' +
+        story +
+        voice +
+        '<div class="row filmLinks">' +
         lines +
         (next
           ? '<button class="link" id="nextVideo">' + txt('下一集|Up next|次へ|다음 화') + ' →</button>'
           : '') +
         '</div>' +
-        docs +
-        '<details><summary>' +
-        txt(
-          '评分和留言（仅本机）|Rate and comment on this device|評価とメモ（端末のみ）|평점과 메모 (이 기기에만 저장)',
-        ) +
-        '</summary><div class="starsRate"></div><form id="feedback"><textarea required maxlength="800" rows="3" placeholder="' +
-        txt('写下感想…|Leave a note…|感想を書く…|메모 남기기…') +
-        '"></textarea><button class="smallbtn">' +
-        txt('保存留言|Save note|保存|저장') +
-        '</button></form><div id="notes"></div></details>',
+        promptDoc +
+        storyDoc,
       'videos',
     );
     $$('#watch a').forEach((a) => (a.onclick = () => save('last-video', id)));
@@ -384,66 +455,6 @@ export function createLibrary(videos, items, openLab) {
       const section = $('[data-file="' + file + '"]');
       if (section) section.open = true;
     }
-    const stars = $('.starsRate');
-    function rating() {
-      stars.innerHTML = [1, 2, 3, 4, 5]
-        .map(
-          (n) =>
-            '<button data-rate="' +
-            n +
-            '" class="' +
-            (n <= ratings[id] ? 'on' : '') +
-            '" aria-label="' +
-            n +
-            '/5">★</button>',
-        )
-        .join('');
-    }
-    stars.onclick = (e) => {
-      const n = Number(e.target.dataset.rate);
-      if (!n) return;
-      ratings[id] = n;
-      notice(save('ratings-v1', ratings) ? saved : cannot);
-      rating();
-      if (sort.value === 'rating') update(true);
-    };
-    function notes() {
-      $('#notes').innerHTML = (comments[id] || [])
-        .map(
-          (c, i) =>
-            '<div class="messages"><p>' +
-            esc(c.body) +
-            '</p><button class="link" data-del="' +
-            i +
-            '">' +
-            txt('删除|Delete|削除|삭제') +
-            '</button></div>',
-        )
-        .join('');
-    }
-    $('#feedback').onsubmit = (e) => {
-      e.preventDefault();
-      const el = $('#feedback textarea'),
-        body = el.value.trim();
-      if (!body) return;
-      comments[id] = [{ body, date: new Date().toISOString() }, ...(comments[id] || [])];
-      if (save('comments-v1', comments)) {
-        notice(saved);
-        el.value = '';
-        notes();
-      } else {
-        comments[id].shift();
-        notice(cannot);
-      }
-    };
-    $('#notes').onclick = (e) => {
-      if (e.target.dataset.del == null) return;
-      comments[id].splice(Number(e.target.dataset.del), 1);
-      if (!save('comments-v1', comments)) notice(cannot);
-      notes();
-    };
-    notes();
-    rating();
   }
   list.onclick = (e) => {
     const b = e.target.closest('[data-video],[data-watch]');
@@ -480,7 +491,13 @@ export function createLibrary(videos, items, openLab) {
     if (!b) return;
     page = Number(b.dataset.page);
     update();
-    $('#works').scrollIntoView({ block: 'start' });
+    /* Only correct the position if the panel is out of place. Calling
+       scrollIntoView for an already aligned panel can fight CSS scroll-snap
+       on busy devices and skip to the next section. */
+    const works = $('#works'),
+      bar = $('#top')?.offsetHeight || 0;
+    if (Math.abs(works.getBoundingClientRect().top - bar) > 2)
+      works.scrollIntoView({ block: 'start' });
     $('#pages [aria-current]')?.focus({ preventScroll: true });
   };
   $('#shuffle').onclick = () => {
@@ -507,6 +524,26 @@ export function createLibrary(videos, items, openLab) {
     );
   addEventListener('featured', () => reset('featured'));
   addEventListener('episodes', () => reset('小剧场'));
+  /* Arriving at the films panel replays a short staggered entrance. */
+  addEventListener('section:works', () => {
+    if (motion.matches) return;
+    list.querySelectorAll('.card').forEach((node, i) => arrive(node, Math.min(i, 6) * 22));
+  });
+  let refitTimer = 0,
+    lastWide = wide.matches;
+  const scheduleRefit = () => {
+    clearTimeout(refitTimer);
+    refitTimer = setTimeout(() => {
+      if (!wide.matches && !lastWide) return;
+      lastWide = wide.matches;
+      update(true);
+    }, 200);
+  };
+  addEventListener('resize', scheduleRefit);
+  wide.addEventListener?.('change', scheduleRefit);
+  document.fonts?.ready.then(() => {
+    if (wide.matches) update(true);
+  });
   update();
   const selected = new URLSearchParams(location.search).get('film');
   if (selected) open(selected);

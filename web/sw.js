@@ -1,19 +1,20 @@
 // A small public shell survives slow or offline session restores.
 // Private pages, documents, remote URLs, videos, models and audio are never put in Cache Storage.
-const VERSION = 'v18-55c34bc6',
+const VERSION = 'v19-films-notes',
   CACHE = 'gagadodo-shell-' + VERSION;
 const paths = [
   '/',
   '/theme.css',
   '/motion.css',
+  '/v19.css',
   '/js/ambience.js',
-  '/js/profile.js',
-  '/js/start.js',
+  '/js/profile.v19.js',
+  '/js/start.v19.js',
   '/js/core.js',
-  '/js/archive.js',
-  '/js/workshop.js',
+  '/js/archive.v19.js',
+  '/js/workshop.v19.js',
   '/js/audio.js',
-  '/js/person.js',
+  '/js/person.v19.js',
   '/js/signals.js',
   '/media/account.jpg',
   '/media/characters/wu-hero.webp',
@@ -22,10 +23,12 @@ const paths = [
   '/media/space.woff2',
   '/data/videos.json',
   '/data/inventions.json',
+  '/data/film-notes.json',
 ];
 self.addEventListener('install', (e) =>
   e.waitUntil(
     (async () => {
+      await self.skipWaiting();
       const c = await caches.open(CACHE);
       // Avoid saturating a weak connection with parallel revalidation.
       for (let i = 0; i < paths.length; i += 3) {
@@ -58,7 +61,7 @@ self.addEventListener('fetch', (event) => {
     p = u.pathname;
   if (req.method !== 'GET' || u.origin !== location.origin || req.headers.has('range')) return;
   const nav = req.mode === 'navigate' && p === '/';
-  const data = /^\/data\/(videos|inventions|lab-i18n|titles)\.json$/.test(p);
+  const data = /^\/data\/(videos|inventions|lab-i18n|titles|film-notes)\.json$/.test(p);
   if (
     !nav &&
     !(p !== '/' && paths.includes(p)) &&

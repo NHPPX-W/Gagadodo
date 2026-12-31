@@ -182,7 +182,7 @@ export function createLab(
     }
     let gltf;
     try {
-      gltf = await loadGLB(item.model);
+      gltf = await loadGLB(item.model + '?v=19');
       if (destroyed || request !== token) {
         disposeTree(gltf.scene);
         return false;

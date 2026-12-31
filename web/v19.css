@@ -1,0 +1,284 @@
+/* v19 — every main panel fills exactly one screen on desktop.
+   Content is laid out as a flex column so nothing is cut off at the fold;
+   the works grid sizes its page to the rows that really fit. */
+
+@media (min-width: 941px) {
+  html {
+    scroll-snap-type: y mandatory;
+  }
+  #about,
+  #works,
+  #inventions,
+  body > footer {
+    height: calc(100svh - var(--bar));
+    min-height: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* 人物 / about */
+  #about .intro {
+    height: 100%;
+    min-height: 0;
+  }
+  #about .leading {
+    padding: clamp(8px, 1.8vh, 30px) 0;
+  }
+  #about .stage {
+    max-height: calc(100% - 16px);
+  }
+
+  /* 作品 / works */
+  #works {
+    display: flex;
+    flex-direction: column;
+    padding-top: clamp(16px, 3vh, 40px);
+    padding-bottom: clamp(8px, 1.8vh, 20px);
+    overflow: hidden;
+  }
+  #works .sectionTop {
+    flex: none;
+    margin-bottom: clamp(8px, 1.5vh, 18px);
+  }
+  #works .filters {
+    flex: none;
+    margin-bottom: clamp(8px, 1.5vh, 16px);
+  }
+  #works #list {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-content: start;
+    overflow: hidden;
+  }
+  #works #pages,
+  #works .channels {
+    flex: none;
+    margin-top: clamp(6px, 1.3vh, 16px);
+  }
+
+  /* 发明馆 / inventions */
+  #inventions {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #inventions > .wrap.block {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    padding-top: clamp(16px, 3vh, 40px);
+    padding-bottom: clamp(8px, 1.8vh, 20px);
+  }
+  #inventions .sectionTop {
+    flex: none;
+    margin-bottom: clamp(6px, 1.3vh, 16px);
+  }
+  #inventions #labHint {
+    flex: none;
+    margin: 0 0 clamp(6px, 1vh, 12px);
+  }
+  #inventions #labFailure {
+    flex: none;
+  }
+  #inventions .bench {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  #inventions .viewport {
+    min-height: 0;
+  }
+  #inventions #info {
+    padding: clamp(16px, 2.6vh, 36px) clamp(18px, 2.4vw, 44px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  #inventions #info h3 {
+    font-size: clamp(22px, 2.6vw, 34px);
+    margin: clamp(4px, 1vh, 9px) 0 clamp(6px, 1.3vh, 14px);
+  }
+  #inventions #info p {
+    font-size: clamp(13px, 1.6vh, 16px);
+    line-height: 1.65;
+    margin-bottom: clamp(5px, 1.1vh, 12px);
+  }
+  #inventions #info .row {
+    margin-top: clamp(6px, 1.1vh, 12px);
+  }
+  #inventions .rail {
+    flex: none;
+    margin-top: clamp(8px, 1.3vh, 14px);
+  }
+  #inventions .rail .round {
+    margin-top: 0;
+  }
+  #inventions #film button {
+    padding: clamp(3px, 0.5vh, 6px);
+    gap: 1px;
+    font-size: clamp(11px, 1.5vh, 12px);
+  }
+  #inventions #film img {
+    max-width: clamp(42px, 6.2vh, 64px);
+  }
+  #inventions #film button span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* footer as the closing screen */
+  body > footer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+/* Narrower desktop windows: keep the invention rail on one draggable row so
+   the 3D bench and its description keep the height they need. */
+@media (min-width: 941px) and (max-width: 1180px) {
+  #inventions #film {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  #inventions #film button {
+    flex: 0 0 86px;
+    width: 86px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-snap-type: none;
+  }
+}
+
+/* Copy notices must never swallow a click on the controls underneath. */
+#toast {
+  pointer-events: none;
+}
+
+/* 作品档案：简短故事、角色短评、提示词与完整故事原稿 */
+#reader .filmStory {
+  margin: 14px 0 4px;
+  padding: 14px 17px;
+  border-radius: 16px;
+  background: var(--wash);
+}
+#reader .filmStory h3 {
+  margin: 0 0 5px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--blue);
+}
+#reader .filmStory p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.75;
+}
+#reader .filmVoice {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  margin: 11px 0 13px;
+  padding: 13px 17px 15px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.voiceBadge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px #ffffff55;
+}
+.filmVoice[data-who='doro'] .voiceBadge {
+  background: #d9689a;
+}
+.filmVoice[data-who='pang'] .voiceBadge {
+  background: #c58f17;
+}
+.filmVoice[data-who='phoebe'] .voiceBadge {
+  background: #2f9870;
+}
+.filmVoice[data-who='nuonuo'] .voiceBadge {
+  background: #7c6bd0;
+}
+#reader .filmVoice figcaption {
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+#reader .filmVoice blockquote {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(15px, 1.25vw, 18px);
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+#reader .filmDoc {
+  margin-top: 11px;
+  padding: 11px 15px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+#reader .filmDoc > summary {
+  font-weight: 650;
+  color: var(--blue);
+  cursor: pointer;
+}
+#reader .filmDoc > summary small {
+  margin-left: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+#reader .filmDoc[open] > summary {
+  margin-bottom: 8px;
+}
+#reader .filmDoc > b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--blue);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+#reader .filmDoc > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+#reader .filmDoc pre {
+  max-height: min(46vh, 420px);
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--wash);
+  font-size: 13px;
+  line-height: 1.75;
+  scrollbar-width: thin;
+}
+#reader .filmLinks {
+  margin-top: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}

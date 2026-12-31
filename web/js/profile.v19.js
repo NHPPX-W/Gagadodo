@@ -1,5 +1,5 @@
 import { $, $$, txt, icon, email, copy, lang, arrive, notice } from './core.js';
-import { people } from './person.js';
+import { people } from './person.v19.js';
 const caseId = 'BV19Wan6FENo';
 const labels = [...people.wu.topics.map((t) => t[1]), '简历|Résumé|履歴書|이력서'];
 const projects = [
@@ -120,6 +120,13 @@ export function portfolio({ act, work }) {
     '">' +
     icon('copy', 16) +
     '</button>';
+  const mail = contact.querySelector('a');
+  /* Clicking the address copies it instead of opening a mail client. */
+  mail.title = txt('点击复制邮箱|Click to copy the email|クリックでアドレスをコピー|클릭하여 이메일 복사');
+  mail.onclick = (e) => {
+    e.preventDefault();
+    copy(email);
+  };
   $('#copyDirect').onclick = () => copy(email);
   const info = () => [$('.leading'), $('#topics'), $('#gadgets')];
   function back() {

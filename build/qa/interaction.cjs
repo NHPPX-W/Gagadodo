@@ -62,12 +62,9 @@ const { chromium } = require('playwright'),
     await p.fill('#query', '60');
     await p.locator('.card h3 button').first().click();
     await shot('detail');
-    await p.click('#content details:last-child summary');
-    await p.click('[data-rate="4"]');
-    await p.fill('#feedback textarea', '我的笔记 <text>');
-    await p.click('#feedback button');
-    assert.equal(await p.textContent('.messages p'), '我的笔记 <text>');
-    await p.click('[data-del]');
+    assert((await p.innerText('#reader .filmStory')).includes('简短故事'));
+    assert(await p.locator('#reader .filmVoice').count());
+    assert.equal(await p.locator('#feedback,.starsRate,[data-rate]').count(), 0);
     await p.click('[data-try="0019"]');
     await p.waitForSelector('.isReady');
     await shot('workshop', 700);

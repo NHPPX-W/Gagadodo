@@ -1,7 +1,7 @@
 {
   "name": "gagadodo-site",
   "private": true,
-  "version": "18.0.0",
+  "version": "19.0.0",
   "description": "Gagadodo static site and optional local QA tooling",
   "scripts": {
     "engine": "esbuild build/engine.source.js --bundle --minify --format=esm --outfile=web/js/engine.js",

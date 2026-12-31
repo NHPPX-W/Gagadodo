@@ -1,7 +1,7 @@
 import { setupPage, loadedNote } from './core.js';
 import { player, sky, burst } from './ambience.js';
-import { portfolio } from './profile.js';
-import { people, identity } from './person.js';
+import { portfolio } from './profile.v19.js';
+import { people, identity } from './person.v19.js';
 import { effects, say, stop } from './audio.js';
 import {
   $,
@@ -87,6 +87,20 @@ const labels = {
 };
 translate(labels);
 setLanguage();
+/* Keep the current panel across the language reload, and never let a stale
+   deep-link hash drag the newcomer to another section. */
+$('#lang').onchange = () => {
+  const el = $('#lang');
+  save('locale', el.value);
+  const u = new URL(location.href);
+  if (el.value === 'auto') u.searchParams.delete('lang');
+  else u.searchParams.set('lang', el.value);
+  try {
+    sessionStorage.setItem('gagadodo-keep-scroll', String(Math.round(scrollY)));
+  } catch {}
+  u.hash = '';
+  location.replace(u);
+};
 policyLinks();
 if (lang !== 'zh') $('#resumeLink').href = '/resume/?lang=' + lang;
 effects();
@@ -119,6 +133,8 @@ let hero = null,
   person = 'wu',
   loaded = '',
   busy = null,
+  pendingWho = '',
+  warmTimer = 0,
   zoom = false,
   serial = 0,
   topic = -1,
@@ -128,12 +144,15 @@ let hero = null,
   drag = null,
   heroReady = false;
 function status() {
+  /* A character switch keeps the current model on screen; only a cold load
+     (nothing rendered yet) shows the loading state. */
+  const loading = !!busy && !loaded;
   loadedNote(
     $('#loadNote'),
-    !!busy,
+    loading,
     '正在载入角色，可先看资料或三视图|Loading 3D. Explore the profile or the three views.|3D 読込中。プロフィールもご覧ください|3D 로딩 중입니다. 삼면도도 볼 수 있어요',
   );
-  power.lastElementChild.textContent = busy
+  power.lastElementChild.textContent = loading
     ? txt('载入中…|Loading…|読込中…|로딩 중…')
     : loaded
       ? txt('暂停 3D|Pause 3D|3D 停止|3D 끄기')
@@ -142,6 +161,7 @@ function status() {
   stage.classList.toggle('loaded', !!loaded);
 }
 function drop(failed = false) {
+  clearTimeout(warmTimer);
   serial++;
   hero?.destroy();
   hero = null;
@@ -156,37 +176,67 @@ function drop(failed = false) {
     );
 }
 async function activate(gesture) {
-  if (loaded === person) {
+  if (!busy && loaded === person) {
     if (gesture) hero?.act(gesture);
     return hero;
   }
-  if (busy) {
+  /* Same target already in flight: share that promise. A different target
+     supersedes it (actor.select keeps only the newest request). */
+  if (busy && pendingWho === person) {
     if (gesture) busy.then((h) => h?.act(gesture));
     return busy;
   }
   const token = ++serial;
+  const target = person;
+  pendingWho = target;
   busy = (async () => {
     try {
       const { createActor } = await import('./actor.js');
       if (token !== serial) return;
       hero ??= createActor($('#model'), low, () => drop(true));
       hero.visible(visible && $('#reader').hidden);
-      if (!(await hero.select(person)) || token !== serial) return;
-      loaded = person;
+      if (!(await hero.select(target)) || token !== serial) return;
+      loaded = target;
+      pendingWho = '';
       hero.zoom(zoom);
       if (gesture) hero.act(gesture);
+      warmOther();
       return hero;
     } catch {
       if (token === serial) drop(true);
     } finally {
       if (token === serial) {
         busy = null;
+        pendingWho = '';
         status();
       }
     }
   })();
   status();
   return busy;
+}
+/* Once the visible character is settled, quietly decode the other one and
+   warm its shaders/textures during idle time. Skipped on metered connections. */
+function warmOther() {
+  clearTimeout(warmTimer);
+  if (
+    !hero ||
+    !loaded ||
+    loaded !== person ||
+    paused ||
+    !navigator.onLine ||
+    navigator.connection?.saveData
+  )
+    return;
+  const other = person === 'wu' ? 'guga' : 'wu';
+  warmTimer = setTimeout(() => {
+    if (!hero || loaded !== person || busy || paused) return;
+    const run = () => {
+      if (hero && loaded === person && !busy && !paused) hero.preload(other);
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 3500 });
+    else run();
+  }, 900);
 }
 function act(name, explicit = false) {
   if (loaded) hero.act(name);
@@ -217,10 +267,6 @@ function setPerson(key, first = false) {
   if (!first && $('#reader').dataset.view === 'about') close(false);
   if (!first) {
     hero?.focus(0, 0);
-    serial++;
-    busy = null;
-    loaded = '';
-    status();
     near(false);
     $('#speech').hidden = true;
   }
@@ -366,22 +412,7 @@ $('#resumeLink').onclick = (e) => {
 };
 function choose(key) {
   clearTimeout(switching);
-  if (motion.matches || key === person) {
-    setPerson(key);
-    return;
-  }
-  for (const id of [
-    '.introCopy',
-    '#topics',
-    '#numbers',
-    '#gadgets',
-    '#figure',
-    '#cta',
-    '#contact',
-    '#welcome',
-  ])
-    $(id).animate([{ opacity: 1 }, { opacity: 0.08 }], { duration: 150 });
-  switching = setTimeout(() => setPerson(key), 145);
+  setPerson(key);
 }
 setPerson(person, true);
 $$('[data-person]').forEach((b) => (b.onclick = () => choose(b.dataset.person)));
@@ -532,16 +563,47 @@ if (!low && !paused && !restored)
     if (visible && !loaded && !busy && !document.hidden && !paused) activate('Welcome');
   }, 1900);
 const nav = $$('.anchors a');
+const sections = ['about', 'works', 'inventions'].map((id) => $('#' + id));
+const footer = $('body > footer');
+const panelMode = matchMedia('(min-width: 941px)');
 let queued = false;
+let activeSection = '';
+let firstSection = true;
+/* Run a small, section-specific interaction whenever the visitor arrives at
+   a panel: the character greets, cards re-enter, the lab readout refreshes. */
+function enterSection(i) {
+  const id = i < 0 ? '' : sections[i].id;
+  if (id === activeSection) return;
+  activeSection = id;
+  for (const s of sections) s.classList.toggle('is-active', s.id === id);
+  if (!id || firstSection) {
+    firstSection = false;
+    return;
+  }
+  if (id === 'about') {
+    if (loaded === person && !motion.matches) {
+      hero?.focus(0, 0);
+      hero.act(person === 'wu' ? 'Welcome' : 'Wave');
+    }
+  } else if (id === 'works') {
+    dispatchEvent(new Event('section:works'));
+  } else if (id === 'inventions') {
+    dispatchEvent(new Event('section:inventions'));
+  }
+}
 function updateNav() {
   queued = false;
-  const i = ['inventions', 'works', 'about'].findIndex(
-    (k) => $('#' + k).getBoundingClientRect().top < innerHeight * 0.38,
-  );
+  const mid = innerHeight * 0.46;
+  let i = -1;
+  sections.forEach((s, n) => {
+    const r = s.getBoundingClientRect();
+    if (r.top <= mid && r.bottom > mid) i = n;
+  });
   nav.forEach((el, n) => {
-    if (n === Math.max(0, 2 - i)) el.setAttribute('aria-current', 'location');
+    if (n === i) el.setAttribute('aria-current', 'location');
     else el.removeAttribute('aria-current');
   });
+  enterSection(i);
 }
 addEventListener(
   'scroll',
@@ -553,6 +615,110 @@ addEventListener(
   },
   { passive: true },
 );
+/* Panel navigation. On desktop screens each section is exactly one screen
+   tall, so a light wheel gesture or swipe moves straight to the next panel. */
+function goPanel(dir) {
+  const bar = $('#top')?.offsetHeight || 0;
+  const stops = [sections[0], sections[1], sections[2], footer]
+    .filter(Boolean)
+    .map((el) => Math.round(el.getBoundingClientRect().top + scrollY - bar))
+    .sort((a, b) => a - b);
+  const dest =
+    dir > 0
+      ? stops.find((t) => t > scrollY + 12)
+      : [...stops].reverse().find((t) => t < scrollY - 12);
+  if (dest == null) return false;
+  scrollTo({ top: Math.max(0, dest), behavior: motion.matches ? 'auto' : 'smooth' });
+  return true;
+}
+/* Can this wheel/touch be consumed by an inner scroller? */
+function innerScroll(el, dy) {
+  for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+    const oy = getComputedStyle(n).overflowY;
+    if (!/(auto|scroll)/.test(oy) || n.scrollHeight <= n.clientHeight + 2) continue;
+    if (dy > 0 && n.scrollTop + n.clientHeight < n.scrollHeight - 2) return true;
+    if (dy < 0 && n.scrollTop > 2) return true;
+  }
+  return false;
+}
+function panelLocked(target) {
+  return (
+    !panelMode.matches ||
+    document.documentElement.classList.contains('readingPanel') ||
+    $('#about').classList.contains('inspecting') ||
+    (target && target.closest && target.closest('input,select,textarea,[contenteditable]'))
+  );
+}
+let wheelAcc = 0,
+  wheelAt = 0,
+  wheelCool = 0;
+addEventListener(
+  'wheel',
+  (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || panelLocked(e.target)) return;
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || !e.deltaY) return;
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    if (innerScroll(e.target, dy)) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now < wheelCool) return;
+    if (now - wheelAt > 260) wheelAcc = 0;
+    wheelAt = now;
+    wheelAcc += dy;
+    if (Math.abs(wheelAcc) < 26) return;
+    const dir = Math.sign(wheelAcc);
+    wheelAcc = 0;
+    wheelCool = now + 850;
+    goPanel(dir);
+  },
+  { passive: false },
+);
+let touchStart = null;
+addEventListener(
+  'touchstart',
+  (e) => {
+    if (e.touches.length !== 1) {
+      touchStart = null;
+      return;
+    }
+    const t = e.touches[0];
+    touchStart = {
+      x: t.clientX,
+      y: t.clientY,
+      t: performance.now(),
+      target: e.target,
+      scroll: scrollY,
+    };
+  },
+  { passive: true },
+);
+addEventListener(
+  'touchend',
+  (e) => {
+    if (!touchStart || !e.changedTouches.length) {
+      touchStart = null;
+      return;
+    }
+    const s = touchStart;
+    touchStart = null;
+    if (panelLocked(s.target)) return;
+    /* If the browser already panned natively, let CSS scroll-snap finish the
+       move; otherwise a single swipe would advance twice. */
+    if (Math.abs(scrollY - s.scroll) > 8) return;
+    const t = e.changedTouches[0],
+      dx = t.clientX - s.x,
+      dy = t.clientY - s.y,
+      dt = performance.now() - s.t;
+    if (dt > 900 || Math.abs(dy) < 34 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+    if (innerScroll(s.target, dy < 0 ? 1 : -1)) return;
+    goPanel(dy < 0 ? 1 : -1);
+  },
+  { passive: true },
+);
+panelMode.addEventListener?.('change', () => {
+  wheelAcc = 0;
+  touchStart = null;
+});
 updateNav();
 window.addEventListener('pageshow', () => {
   updateNav();
@@ -596,14 +762,15 @@ async function films() {
   if (waitingV || archive) return;
   waitingV = true;
   try {
-    const [v, lib] = await Promise.all([
+    const [v, lib, notes] = await Promise.all([
       get('/data/videos.json'),
-      filmTries++ ? import('./archive.js?r=' + filmTries) : import('./archive.js'),
+      filmTries++ ? import('./archive.v19.js?r=' + filmTries) : import('./archive.v19.js'),
+      get('/data/film-notes.json').catch(() => ({})),
     ]);
     videos.splice(0, videos.length, ...v);
     const latest = videos.filter((v) => v.series === 'episode').sort((a, b) => b.episode - a.episode)[0];
     if (latest) people.guga.stats[1][0] = String(latest.episode);
-    archive = lib.createLibrary(videos, items, openLab);
+    archive = lib.createLibrary(videos, items, openLab, notes || {});
     lab?.refresh();
     if (highlight) dispatchEvent(new Event(highlight));
     if (translated)
@@ -623,7 +790,7 @@ async function workshop() {
   try {
     const [i, shop] = await Promise.all([
       get('/data/inventions.json'),
-      labTries++ ? import('./workshop.js?r=' + labTries) : import('./workshop.js'),
+      labTries++ ? import('./workshop.v19.js?r=' + labTries) : import('./workshop.v19.js'),
     ]);
     items.splice(0, items.length, ...i);
     people.guga.stats[2][0] = String(items.length);
@@ -660,6 +827,19 @@ async function fetchData() {
   const initial = firstNavigation;
   firstNavigation = false;
   await Promise.allSettled([films(), workshop()]);
+  let keep = null;
+  try {
+    keep = sessionStorage.getItem('gagadodo-keep-scroll');
+    if (keep != null) sessionStorage.removeItem('gagadodo-keep-scroll');
+  } catch {}
+  if (keep != null) {
+    /* Language switch: return to the same panel instead of any old hash. */
+    requestAnimationFrame(() => {
+      scrollTo({ top: Number(keep) || 0, behavior: 'instant' });
+      updateNav();
+    });
+    return;
+  }
   if (
     initial &&
     anchor === location.hash &&

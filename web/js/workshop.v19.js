@@ -406,6 +406,20 @@ export function createWorkshop(items, videos, openFilm, requested) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopAll();
   });
+  /* Arriving at the lab gives the current invention a small greeting. */
+  addEventListener('section:inventions', () => {
+    if (motion.matches) return;
+    arrive($('#info'));
+    arrive(poster, 40);
+    rail.querySelector('[aria-current]')?.animate(
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.06)' },
+        { transform: 'scale(1)' },
+      ],
+      { duration: 460, easing: 'ease-out' },
+    );
+  });
   window.addEventListener('readeropen', stopAll);
   window.addEventListener('pageshow', () => view?.setVisible(visible));
   window.addEventListener('pagehide', () => {

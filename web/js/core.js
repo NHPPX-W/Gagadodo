@@ -99,6 +99,13 @@ export function setLanguage() {
     const u = new URL(location.href);
     if (el.value === 'auto') u.searchParams.delete('lang');
     else u.searchParams.set('lang', el.value);
+    /* Changing language reloads the page. Keep the visitor on the panel they
+       were reading (a leftover #inventions hash must not drag them away), so
+       remember the scroll position and load the new language at the top. */
+    try {
+      sessionStorage.setItem('gagadodo-keep-scroll', String(Math.round(scrollY)));
+    } catch {}
+    u.hash = '';
     location.replace(u);
   };
 }

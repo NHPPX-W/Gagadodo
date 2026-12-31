@@ -112,7 +112,16 @@ export function identity(key) {
       '">' +
       icon('copy', 16) +
       '</button>';
-  if (!g) $('#copy').onclick = () => copy(email);
+  if (!g) {
+    /* Clicking the address copies it (no mail app / no navigation). */
+    const mail = $('#contact a');
+    mail.title = txt('点击复制邮箱|Click to copy the email|クリックでアドレスをコピー|클릭하여 이메일 복사');
+    mail.onclick = (e) => {
+      e.preventDefault();
+      copy(email);
+    };
+    $('#copy').onclick = () => copy(email);
+  }
   $('#cta').innerHTML =
     '<a class="btn primary" href="#works">' +
     icon('play') +
