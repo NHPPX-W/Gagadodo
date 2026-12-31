@@ -1,0 +1,11 @@
+{
+  "name": "gagadodo",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-10-01",
+  "assets": {
+    "directory": "./web",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/index.html", "/resume", "/resume/*", "/privacy", "/privacy/*", "/accessibility", "/accessibility/*", "/comments", "/comments/*", "/colophon", "/colophon/*", "/terms", "/terms/*", "/copyright", "/copyright/*"]
+  }
+}

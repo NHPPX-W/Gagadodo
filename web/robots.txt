@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gagadodo.com/sitemap.xml

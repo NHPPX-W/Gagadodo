@@ -1,100 +1,102 @@
-# gagadodo.com · 嘎嘎多多 / 吴锦源（Ryan Wu）作品站（v15.1c 静态版）
+# 嘎嘎多多官方网站 · v18
 
-> 吴锦源（Ryan Wu）的个人求职作品集 + 嘎嘎多多 / 咕嘎（Guga）宇宙档案馆。  
-> 本仓库根目录即网站根目录（`index.html` 在根），可直接部署到任意静态主机。  
-> **v15.1c（2026-12-30，咕嘎转圈时双脚随身体一起转）**：修复 Spin 只有身体转、FeetGroup 不转的问题——第一次 AI 咕嘎的 FeetGroup 与 BodyGroup 是 Root 下的兄弟骨，原 Spin 只给 BodyGroup +360° 偏航。现在在 `Spin` 里新增 1 条 `FeetGroup.rotation` 通道（31 帧，取 BodyGroup 偏航、零 pitch/roll，双脚保持水平）；数据验证身体/脚偏航每帧差 ≤0.00001°、脚偏航 -18°→342° 累计 **+360°**、首末相同；其余 18 段与静态数据逐字节不变。`guga.glb` **1,196,848 B / md5 `7daf75a8d4eaa12ddf8482ee07ecfa7c`**；`?v=20`。详见 `v15.1c-转圈说明.md`。
->
-> **v15.1b（2026-12-30，咕嘎不绑手指、手腕不动）**：第一次 AI 咕嘎本来就没有手指骨（9 骨）；将鳍尖 `LeftTip`/`RightTip`（相当于手腕）在**全部 19 段**中锁死 rest——删除 15 个片段共 30 条 rotation 通道，只保留肩部 `LeftFin`/`RightFin` 驱动**整片鳍从肩刚性摆动**；静态数据与 v15.1 逐字节一致，19 段名称/时长不变，`guga.glb` **1,196,024 B / md5 `d2e8d338b32e1bf2fd9b0150a739e3a1`**；`?v=19`（避免旧缓存）；Wu 未动。代价：Wave/WaveL 变为"抬鳍侧举保持再放下"（无鳍尖上下摆），ThumbsUp 为侧举保持；仍 100% CC0 动作。详见 `v15.1b-手腕锁定说明.md`。
->
-> **v15.1（2026-12-30，咕嘎模型更正）**：v15 误用了 v13b 咕嘎；**正确模型是 `gagadodo-static.zip` 里第一次 AI 建模的咕嘎**（`models/guga.glb` 5,690,252 B / md5 `73b1a363…`，154,434 tri、**9 骨** Root/BodyGroup/HeadGroup/LeftFin/LeftTip/RightFin/RightTip/TailGroup/FeetGroup、8 网格/36 primitive/32 材质/1 张 1024 JPEG、morph `Brow:Lift`+`Portrait:Blink,Smile,Lift`）。v15.1 用其 Draco 压缩同模型（old-v10，1,136,284 B，与 zip 原版逐像素几乎一致，少 4 tri）作静态容器，**删除原 6 段内置动画**，把现有 19 段 CC0 动作重定向到 9 骨 rig：`guga.glb` **1,226,736 B / md5 `94b5787d…`**、154,430 tri、3 morph（页面 blink/smile/lift）；页面适配新骨名、多网格 morph、表达式降级（happy→Smile+Lift、wink→Smile+Lift、surprise→Lift、无单眼 wink）、新拾取阈值与 Guga 海报换回 zip 第一次版本；`wu.glb` 保持 1,207,044 B / `32875b55…`；`?v=18`。详见 `v15.1-更正说明.md`。
->
-> **v15（2026-12-30）**：**吴锦源先蒙皮→再绑定骨骼**重做（`work/v15_wu_skin.py` 在中性网格上从零算权重 + 12 次 Laplacian 平滑，再由 `v15_wu_bind.py` 建 18 骨并绑定；18 骨、48,438 tri 不变，v14.1 脸/颈修复保留）；**17 段动作优化**（Wave/WaveL 改用 RobotExpressive 屈肘挥手、ThumbsUp 屈肘举手示意、Robot 来源段叠 jsg idle 下身、Bow 幅度减半、Cheer 肩/躯干加强；仍 100% CC0 预设、无手写关键帧）；**咕嘎只换回之前 AI 建模的 v13b 模型**（114,308 tri / 11 骨 / 3×1024 JPEG / 6 morph，`guga.glb` **3,100,748 B**，19 段 CC0 动作重新承接到 AI 骨架，含颈部俯仰限幅与 Body 接地以适配旧模型头/身叠合壳）；`wu.glb` **1,207,044 B**；`?v=17`；Guga 海报换回 AI 版。详见 `v15-更新说明.md`、`qa/v33/lead-report.md`。
->
-> **v14（2026-12-30）**：**换成新的 S-pose 模型并重新绑定**——吴锦源 `吴锦源 s pose.fbx`（48,438 tri，**18 骨**，无手/指骨，`wu.glb` **1,146,156 B**，含 17 段动画）与咕嘎 `咕嘎s pose.fbx`（49,126 tri，**11 骨**，`guga.glb` **1,820,368 B**，含 19 段动画 + 6 个表情 morph）；**咕嘎头部贴图补色**（masked-Gaussian 低频颜色归一，消除灰白斑驳，保留五官/缝线/灯泡/黄喙）；**所有动作 100% 改为 GitHub 公开 CC0 预设动作**（johnisking/free-3d-game-animations humanoid/bird、three.js RobotExpressive）下载后重定向 + 左右镜像，**不再有自写关键帧**；网页改用 Three.js `AnimationMixer` 播放 GLB 内嵌片段，删除程序化动画层（`characterActions.ts` 107 KB→15 KB）。模型/资源 URL 版本 `?v=16`。详见根目录 `v14-更新说明.md`、`模型/RIG-REPORT-v14.md`、`qa/v32/lead-report.md`。
->
-> **v13（2026-12-29）**：**吴锦源骨骼重做**——去掉 `Hand.L/R` 与全部手指/leaf 骨（66→**21 骨**），手掌/手指并入 `Forearm`，按肩→肘→腕重刷权重（`UpperArm` 真正主导上臂/袖子，`Shoulder` 只肩顶；v12 是 `Forearm` 吃掉上臂）；**50k tri / 711 KB**，albedo 1536；网页动作改用肩+上臂+前臂整条链驱动，`Wave/Show/Cheer/HandWaveL/R` 等**大臂明显抬起**（`?v=15`）。**咕嘎 v13b**——鳍根内收下移、肩/胸 ×0.92、rest 放松低垂不耸肩；重排 `Fin/FinTip` 骨与权重（Fin 主导整鳍、FinTip 远端 35% 主导），**整条鳍从肩膀挥动+鳍尖弯折**；**尾巴并入身体同一 mesh/材质**（UV 映射到后背黑布料区、与背同色，删除独立 Tail 材质/4 张副本贴图），小尾 0.72+下弧 9°、摆尾无裂层；新增 **6 个表情 morph**（`Blink/Happy/WinkL/WinkR/Surprise/Smile`），网页自动眨眼、动作联动表情；**114,308 tri / 2.83 MB / 1 材质 / 1 draw**。**性能**：DPR 1.2、灯 3/2、demand 自适应（动作 60fps/空闲 ~30fps）、骨骼 30Hz、预取延后到 ≥6.5s idle 或 hover、只更新当前角色；两模型合计 4.75 MB→3.70 MB；软渲染实测切咕嘎 9.74→6.39s（低端）/19.9→13.2s（高端）、咕嘎 fps 5.5→8.0 / 2.4→4.1，0 error。角色显示高度约 2.90、放大保留；9 区/10 区点击、Spin/惊喜/双击 Egg/贴纸/三视图/近看/移动端/加载浮层/低端海报全部保留；联系卡/隐私沿用（中文邮箱+抖音+B站；英文邮箱+TikTok；电话/微信仅简历）。项目位于 **`E:\Gagadodo`**。详见根目录 `v13-更新说明.md`、`模型/RIG-REPORT-v13-wu.md`、`模型/RIG-REPORT-v13-guga.md`、`qa/v31/v13-report.md` 及 `v12-更新说明.md`。
+本版把首屏做成可以现场讲解的求职主页。面试官从项目看到具体分镜，也能随时复制邮箱。角色和档案留在同一屏，返回后可接着看原来的内容。咕嘎保留两段介绍和两件可以直接上手的发明。
 
-## 这个版本有什么
+2026 年 12 月 31 日交付。网站以原 v15.1c 静态导出包为基础，保留人物、作品、发明馆三段结构及原来的页面地址。首页改为可直接维护的 HTML、CSS 和 JavaScript 模块。复制文件即可预览，无需安装 Node.js，也无需从外部 CDN 获取渲染库。
 
-- **中文**：B 站 108 条 + 更早的抖音-only 44 条 = **152 条作品**；B 站按播放/点赞领跑的 15 部代表作排序；更早抖音作品只展示抖音链接 + 抖音点赞/评论，不伪装 B 站数据。
-- **英文（EN）**：整站切换为 **Ryan Wu** / **wuj7107@gmail.com** / **TikTok @gugugagaanddoro**；作品层切到 **85 条 TikTok 视频**、英文标题、英文封面（85 张本地英文封面）、TikTok 链接与数据（4.8 万播放 / 5,598 赞 / 246 粉）；代表作按播放优先、点赞次序排序。
-- **人物层**：网站理念改为「求职作品集 + 咕嘎宇宙档案馆」；项目经历不出现“原创”，重点成绩/流程用 `**加粗**` 重点高亮；专业技能前置放大 + stagger 动画；5 色贴纸/切人物/动作/三视图/近看/拖动全部保留。英文联系卡只留邮箱 + TikTok（不公开中文手机/微信）。
-- **简历**：重做排版与文案；大数字、重点高亮、时间线、能力卡、轻微入场动画；中英双语 PDF（`resume.pdf` / `resume-en.pdf`）；AI 辅助制作与创意归属如实披露；可打印 / 保存 PDF。
-- **作品封面**：未加载/失败时显示 `咕嘎还在想…` 占位图；加载完成 fade + 轻微 scale，不硬切；首屏 eager、其余 lazy；中/英/更早抖音三套封面（108 / 85 / 44）。
-- **3D**：Hero 与发明继续降负（v13：桌面 DPR ≤1.2 / 低端·移动 ≤1.0；灯 3 盏 / 低端 2 盏；`frameloop=demand` 动作 60fps、空闲约 30fps；骨骼 30Hz；第二角色预取延后到 ≥6.5s idle 或 hover 切换按钮；只更新当前角色）；低端/移动默认海报、点 3D 才加载；加载中显示 `咕嘎还在想…` 浮层，ready 后淡出、canvas 渐入；失败回退海报。3D 功能全部保留。
-- **版权/合规**：全站页脚 + 版权页 + 制作说明加入**非官方同人二创声明**、Doro / SHIFT UP 权利归属、AI 辅助制作披露、声音/配乐来源核对、删除与授权联系渠道；详见 [`COPYRIGHT-REVIEW.md`](../COPYRIGHT-REVIEW.md)（交付包根目录，非法律意见）。
-- **网络优化**：`_headers` 为 `/_next/static`、`/draco`（1 年 immutable）、`/models`（30 天）、`/media`、`/audio`、`/content` 设置长缓存；Cloudflare 侧已开启 Tiered Cache / Smart Tiered Cache、Early Hints、HTTP/3、0-RTT、Speed Brain。完整的“双域名优选 IP”需要第二个域名，另行处理。
+## 先在本机体验
 
-## 仓库结构
+解压后双击 Start-Mac.command 或 Start-Windows.bat。需要 Python 3.9 或以上版本。如系统不允许双击，在解压目录运行 `python3 preview.py`，Windows 可运行 `py -3 preview.py`。本地服务只监听本机，只开放 web 目录。直接双击 index.html 会导致浏览器阻止部分资源。
 
-| 路径 | 内容 |
-|---|---|
-| `index.html`、`404.html`、`_next/` | 首页与静态资源；**`_next/` 必须保留** |
-| `models/` | 两个角色 + 15 件发明 + 房间 GLB（Draco 压缩，约 4.6 MB） |
-| `draco/` | 自托管 Draco 解码器，不依赖 gstatic |
-| `media/` | 角色海报、发明图、房间图、OG、`covers/`（108 中文封面）、`covers-en/`（85 英文封面）、`covers-douyin/`（44 更早抖音封面）、`placeholders/`（`guga-thinking.webp`） |
-| `audio/` | 网站原配乐 + 十首欢快配乐 |
-| `content/` | 108 条 B 站作品的提示词 / 故事 / 互动文本 |
-| `resume/`、`resume.pdf`、`resume-en.pdf` | 中/英简历页与 PDF |
-| `privacy/`、`terms/`、`copyright/`、`accessibility/`、`colophon/`、`comments/` | 隐私、条款、版权（含非官方同人 + AI 披露）、无障碍、制作说明、评论规则 |
-| `_headers` | Cloudflare Workers/Pages 静态资源与 Vercel 可识别的缓存头配置（见下） |
-| `vercel.json` | Vercel 备用缓存头（历史；当前线上以 Cloudflare 为准） |
-| `.nojekyll`、`.gitignore`、`.gitattributes` | GitHub Pages 兼容与仓库卫生 |
-| `PERF.md` | 性能优化前后记录（v9–v15.1c；v15.1c 见文末） |
+1. 首页先看吴锦源。求职方向、账号成绩、联系邮箱和简历入口直接可见。点邮箱写邮件，点旁边的复制图标复制地址。电话和微信仍保留在站内中文简历，访客可以打开。
+2. 点击「项目经历」「专业技能」或「简历」。桌面版以 38.2% 和 61.8% 分配人物与资料空间。手机版让角色停在左上角，文字从下一行开始。分栏可直接切换，点击返回箭头或按 Esc 回到介绍。点项目脚本或分镜实例，都能查看第 36 集《测谎仪》的原始资料。网页版简历与 PDF 相互备用，链接失效时可以换一种格式。
+3. 切换咕嘎。点帽子、身体、脚部或角色周围的标签，听「咕」「嘎」和「咕嘎」。角色资料由旁白介绍，气泡和角色发音仅用这两个字。左上角和浏览器图标使用 [B 站作者头像](https://i1.hdslb.com/bfs/face/5f81bff46f2394b7edd800a010425655e056f49b.jpg) 的本地副本。
+4. 月亮和太阳切换白天与星空。扬声器单独控制互动音效，波形按钮可以暂停、换曲和调整音量。默认从原包的 10 首配乐中随机选曲，从静音淡入到 9%。暂停和音量会保存在本机。浏览器若限制有声自动播放，首次有效点击后重试，或在配乐页手动播放。声明省流的设备不会在初次打开时自动取音乐。详见 [MDN 自动播放规则](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay)。
+5. 作品统一用网格。点封面前往原平台，点片名或「档案」从右侧展开整高的阅读区，手机使用整屏。搜索支持集数和片名，另有分类、代表作和互动指标排序。评分、笔记、上次观看、语言、主题和声音偏好存在当前浏览器。Esc、关闭按钮和点暗色背景都能退出阅读。
+6. 19 件发明全部列在工作台下方。左右拖动 3D 道具可以转满一圈，点模型或下方按钮试机。测谎仪有红绿灯和不同的提示音，预言机按出纸节奏响，智能翻译机会显示模拟声波并播放咕嘎原声。可中途停止、复位或换台，切换到后台也会停止演示。触屏和省流设备按需加载 3D。主动暂停工作台 3D 或 WebGL 不可用时，轻量演示仍可显示状态文字和特效，播放互动音效。
 
-**没有放进仓库的**：源码工程、Blender 源文件、参考资料、剪辑素材、源音频、宣传片工程。
+**声音和资料说明**　咕嘎的三个短音来自提供的「02_咕嘎音效」目录。界面使用原包 actions.wav 的后半段。机器声由 Web Audio 生成，按照每件发明的动画进度触发。音轨和原人声的公开使用授权须由发布者确认。视频卡片的数字来自平台收录快照，双平台作品显示 B 站数据，早期抖音仅显示有记录的项目。105 条有播放量，120 条有赞和评论。缺失的统计没有补零。首屏的三个指标采用原简历 2026 年 12 月 26 日账号快照。
 
-## 本机预览
+## 从岗位要求到可核对的作品
 
-```powershell
-# 在 web/ 目录执行
-python -m http.server 8080
-# 打开 http://localhost:8080
-```
+| 招聘方关注什么 | 访客在网站能核对什么 |
+| --- | --- |
+| [成都新媒体运营](https://www.zhaopin.com/jobdetail/CCL1526070520J40794644606.htm)关注独立选题、写稿、制作与复盘 | 从「项目经历」进入《测谎仪》故事，按问题、规则、反转的顺序查看创作过程 |
+| [短视频编导](https://www.zhaopin.com/jobdetail/CCL1494091660J40861788111.htm)关注开场、节奏与分镜 | 「专业技能」列出使用场景，点击「看分镜实例」能读到九段镜头安排 |
+| [新媒体岗位](https://www.zhaopin.com/jobdetail/CC443558130J40779950206.htm)重视内容优化与传播反馈 | 「运营成果」比较单集与合集的播放、收藏表现，并分别列出三个平台的数据口径 |
 
-直接双击 `index.html` 可能因浏览器限制导致模型/音频加载失败。
+招聘网页会随岗位状态调整。以上为写作参考，项目、学校、软件与数字采用项目原资料。两部作品的对比只能说明这两个例子的差异，不能推断所有合集表现。未添加客户、业绩增长率或投放预算。
 
-## 部署
+## 旧版的取舍
 
-当前 `gagadodo.com` 的 DNS 记录指向 Cloudflare **Worker `gagadodo`（静态资源 Worker）**，因此线上由 Cloudflare 边缘直接服务；代码仓库为 `https://github.com/NHPPX-W/Gagadodo`。推送 `main` 后等 Cloudflare 部署完成，强刷并检查 `https://gagadodo.com/`；如同时接了 Vercel，Vercel 也会自动构建，以 Cloudflare 为准。
+- 旧版把模型转动、试机、图鉴、三视图和加载提示放在具体操作旁，容易发现。本次沿用，增加「静态图先看、失败后重试」与轻量试机。发明下方常驻完整目录。
+- v17 的站内资料方便直读，长内容会把后续版块推远。v18 恢复旧版右侧阅读的方式，留住背景位置。首屏资料独立于阅读区，邮箱不必经过弹窗。
+- 单纯重复挥手很难传达信息。现在角色出场、讲解、点头和视线与内容联动。吴锦源待机时会把手靠向卫衣口袋、换重心和环顾。原衣服是封闭网格，手停在袋口附近，不模拟伸入口袋或布料挤压。咕嘎会歪头、摆动鳍、轻跳和张望，台词只有「咕」「嘎」。
+- 点击主要用缩放、位移和视线回应。只在打开档案、随机选片、评分等少数操作使用短音。咕嘎沿用原声音频，不叠加鼓点。机器仍按各自机关触发声音、文字和特效。
 
-- 新文件（`covers-en/`、`covers-douyin/`、`resume-en.pdf`、`_headers` 等）必须一并提交。
-- **缓存**：`_headers` 放在站点根目录。Cloudflare 静态资源会读取它；若某托管商不识别，用 Cloudflare → 缓存 → Cache Rules 对同一批路径设置 Edge TTL / Browser TTL。
-- `vercel.json` 仅作 Vercel 备用；历史上 Vercel 对静态文件仍返回 `max-age=0`，实际边缘缓存由 Cloudflare HIT 承担。
-- 可选的备用部署：GitHub Pages（需 `.nojekyll` 与自定义域名/根仓库）、Vercel、Cloudflare Pages；均为纯静态，构建命令为空，输出目录为仓库根。
 
-## 性能与低端设备
+## 作品清单与素材
 
-**v10 新增**：
-- Hero 桌面 DPR ≤1.3、低端 ≤1.0；灯 4/3 盏；滚动翻板块暂停 3D；premium 才预热/预编译第二角色。
-- Inventions 桌面/中端 DPR ≤1.25、低端 ≤1.0；关闭低端抗锯齿；房间球体 40×24 / 28×16；低端不预热邻居；粒子/效果降频。
-- 3D 加载浮层（`guga-thinking.webp` + “咕嘎还在想…/Guga is still thinking…”）；ready 后 canvas opacity+scale+blur 淡入；失败回退海报。
-- 封面统一 `CoverImage`：占位图 + fade/scale 渐入 + 错误回退；首屏 eager、其余 lazy。
-- 更早抖音 44 张封面全部本地化（720×405 WebP）；英文封面 85 张全部本地（64 张本地英文封面 + 21 张 TikTok 源封面）。
+| 内容 | 数量 | 说明 |
+| --- | ---: | --- |
+| 双平台投稿 | 105 | 71 条抖音原帖直链，34 条用作者合集中的对应分集链接。所有项目都有 B 站原帖 |
+| 早期抖音 | 17 | 早于首条 B 站视频，两条缺独立封面，使用站内占位图 |
+| 正式公开 | 122 | 主线第 1 至 60 集齐全，包括分段、短视频、特别篇和早期作品 |
+| 未收录 | 34 | 6 条 B 站与 28 条抖音的记录仅保留在维护资料，含首日发布时间未确认的条目 |
+| 发明 | 19 | 保留原 15 件，新增智能按摩机、企鹅玩具、侦探眼镜和智能翻译机 |
 
-**v9 既有**（详见 `PERF.md`）：Draco 17 个 GLB 24.2→4.63 MB；room 698→61 KB；108 中文封面 6.81→2.82 MB；3D 自动加载只给桌面高性能；移动/低端默认海报、点「3D 形象」按需加载；`/resume` 与法律页关闭预取避免静态导出 404。线上 Lighthouse 移动：Performance 36→72、LCP 5.9→4.7s、TBT 1890→70ms、首屏传输 10.6MB→0.77MB；桌面 87。
+收录分界采用北京时间 2026 年 6 月 14 日 19 时 42 分 25 秒的第一条 B 站投稿。根据[作者 B 站空间](https://space.bilibili.com/190822498/upload/video)、[抖音作者主页](https://www.douyin.com/user/MS4wLjABAAAAx_3gBTTym65DeJTDe1sBSKrd123c99LfKx75ios42xabI6CCDQm1K3EXrnYGwxQ2)、公开选集和原包映射核对。搜索页不作为证据。配对以作者、标题、集序和既有原帖映射为依据，未对两站全量视频逐帧比对。[第 59 集](https://www.bilibili.com/video/BV1A52MzfEHK)与[第 60 集](https://www.bilibili.com/video/BV1m42CziESF)已提取无声画面，分别与[抖音 59](https://www.douyin.com/video/7724695930762562826)、[抖音 60](https://www.douyin.com/video/7725075587395620123)对应。网站只提供播放入口。原视频不在网站部署包中。
 
-> 手机首次看到的是海报，这是刻意的性能策略，不是功能缺失；点「3D 形象」/动作/贴纸/拖动/三视图即可加载完整 3D。Inventions 的 15 件、房间、360°、演示、索引、搜索、音效全部保留。
+- `build/catalog/README.md` 说明收录方式和五期更新。逐条证据在 `evidence.json`，待核项目在 `pending.json`，未公开原始资料在 `archive/`。
+- `build/lab/reference/` 保留 8 张原片关键帧。4 份 `guide-*.svg` 是新模型的比例参考图。镜头未覆盖的背面与厚度按比例推定。另两件依据第 8 期与第 24 期的分镜资料和封面制作。
+- `build/rig/README.md` 说明重建命令和验证范围。吴锦源有 20 根骨骼、10 段动作，咕嘎有 11 根非人形骨骼、12 段动作。先在中性网格上计算蒙皮权重，再创建骨架与逆绑定矩阵。连续待机叠加平滑淡入淡出，取消与页面内容无关的夸张动作。独立眼睑解决原脸部纹理拉伸，高倍半闭眼仍可能看见轻微色差。
+- 中英文简历各两页。统一使用 2027 届和本科在读状态。第 1 页介绍岗位、项目、数据与联系方式，第 2 页包含可点击作品和创作实例。其历史成绩、平台投稿数与当前筛选后的收录数口径不同。日文与韩文覆盖主要导航、角色交互、作品标题、发明介绍和操作，简历与说明正文提供中文及英文，原始剧本和分镜保留原文。
 
-## 更新网站
+## 上线到 Cloudflare Workers
 
-1. 在制作工程执行 `python tools/export_blue.py`（产物 `dist/gagadodo-play.zip`，其中 `gagadodo-play/web/` 即站点；脚本会把 `_headers`、`vercel.json` 放到站点根）。
-2. 用 `web/` 内容覆盖本仓库（保留 `.git/`、`.gitignore`、`.gitattributes`、`.nojekyll`、`README.md`、`PERF.md`）。
-3. `git add -A && git commit -m "..." && git push`。
-4. 等 Cloudflare 部署完成；验证首页、`/resume/`、`/copyright/`、中英切换、`_headers` 缓存头。
+本次只完成本地文件和模拟环境验证。现有域名、Cloudflare 账号与 GitHub 仓库未变更。
 
-## 内容、版权与隐私
+**只有 web 目录供公开访问。** 维护资料包括待核记录和原始截图，请勿将整个解压目录配置为静态资源根目录。Cloudflare Workers 使用压缩包根目录的 `wrangler.jsonc` 和 `worker.mjs`，静态资产目录配置为 `./web`。若现有 Worker 名不是 `gagadodo`，在上线前改为实际名称并核对路由。保留原部署的回滚版本。不要把旧版静态导出的 `_next`、`index.txt`、`__next*`、旧分享图和说明文件继续放在新站点公开目录。
 
-- 文字、角色、自制 3D、网站代码：© 2026 吴锦源（Ryan Wu）。
-- **非官方同人二创**：本站与 SHIFT UP CORP.、Bushiroad、Hypergryph 等权利人无隶属/授权关系；Doro 及相关角色权利归原权利人；本站不销售周边、不提供付费内容；如权利人要求会调整/移除。完整声明见 `/copyright`。
-- **AI 辅助制作**：动画/图像/声音/音乐部分使用生成式 AI 工具辅助（即梦/可灵/Midjourney 等），经人工策划、筛选、修改与剪辑；网页与交互使用 AI 编程工具辅助。详见 `/copyright`、`/colophon`。
-- **配乐/声音**：617550 已核实来自 Pixabay；其余曲目与咕嘎声音来源仍在逐首核对；如权利人异议会替换/移除。
-- 建议公开前确认：`咕咕嘎嘎.MP3` 声音来源与授权、其余 9 首 BGM、中文手机号/微信是否必须公开（英文版已隐藏）。
-- 108 条 B 站作品、44 条更早抖音作品、85 条 TikTok 作品仅以封面/链接/数据索引呈现，视频文件不在本仓库。
-- 评分与留言只保存在访问者浏览器本地；静态站无后台、不上传。
+- 仅部署 web 也能运行，语言按浏览器偏好选择。完整 Worker 会在 HTML 请求中读取 Cloudflare 国家代码，不使用第三方 IP 服务。中国大陆、港澳台默认简体中文，日本日语，韩国韩语，其他已知地区英语。语言链接参数和手动选择优先。边缘只注入语言码，不将访客 IP 写入业务数据。实现参考 [Workers 请求地区](https://developers.cloudflare.com/workers/examples/geolocation-hello-world/) 与 [静态资源路由](https://developers.cloudflare.com/workers/static-assets/binding/)。
+- 公开标题、分享图、站点名称和简介只介绍嘎嘎多多及作品。首页源码不含姓名。简历及说明页带 noindex，PDF 通过响应头设置 noindex。只在站点地图列出首页。此设置控制搜索展示，不能替代访问权限，知道链接仍可打开简历。上线后可在搜索站长工具申请重新抓取，对旧标题、旧图片和缓存的更新时间无法作出保证。参见 [Google 搜索摘要](https://developers.google.com/search/docs/appearance/snippet) 与 [非 HTML 文件的索引控制](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag)。
+- 本地测试可以运行 `npx wrangler dev --local`。上线后核对首页标题和社交预览、两个 PDF 的 X-Robots-Tag、Worker 的语言、模型缓存和 404。不要对所有 HTML 配置永久缓存。
 
-## 联系
+## 速度、恢复与中国大陆访问
 
-- 网站：<https://gagadodo.com>
-- 中文：jenyuan2026@163.com · B 站 <https://space.bilibili.com/190822498> · 抖音（见站内）
-- English / TikTok：wuj7107@gmail.com · <https://www.tiktok.com/@gugugagaanddoro>
+v18 单独测量时关闭配乐以比较网页开销。中文移动端冷启动完成 19 个请求，共 **439,442 字节**，包含 4 张图片，未加载 3D 引擎或角色模型。开启自动播放时另有曲目清单和音频。单首文件约 1.09 至 3.00 MB，浏览器缓冲策略决定实际传输量。弱网会延后播放尝试。页面、邮箱和项目介绍不等音频或 3D 就绪。
+
+以下是旧版对照，测量条件见表下。
+| 在同一台机器上模拟手机 | v15.1c | v16 | v17 |
+| --- | ---: | ---: | ---: |
+| 已完成请求的响应体总量 | 1,983,355 B | 354,255 B | 388,717 B |
+| 首屏已完成请求数 | 41 | 14 | 16 |
+| 图片请求数 | 21 | 5 | 4 |
+
+测试条件为 Chromium，390 × 844、DPR 2、触屏、中文、冷启动且未滚动，本地 HTTP 无压缩，关闭 Service Worker 单独比对，统计 load 后 3.2 秒内已完成的请求。原版还取消了一次首页 fetch，未计入。v17 较原包响应体总量减少约 80.4%，比 v16 增加 34,462 字节，包含账号头像、重写的求职展示与互动逻辑。上述为 v17 及之前的历史基准。该数值不代表公网压缩流量、实际打开耗时或低端真机帧率。
+
+- 首屏先显示角色海报。作品封面和工作台素材接近视口再取，默认低音量随机播放配乐，3D 在弱网或触屏下按需开启。离屏暂停渲染，静止工作台不空转。拖动页面不会触发角色模型下载。
+- 首页启用版本化的离线缓存。再次访问时优先尝试网络，首页等待约 950 毫秒、目录约 600 毫秒后可以使用本地缓存。只有首次成功安装并保留了缓存，才有这个回退能力。仅缓存公开页面、列表和部分图片。简历、视频、音频和完整 3D 离线使用不作保证。参考 [浏览器前进后退缓存](https://web.dev/articles/bfcache)。
+- 独立测试配置在关闭浏览器后断网重开，已能恢复首页并搜索目录。还验证了 WebGL 不可用、单独一份目录失败后重试、连续切角色、19 件发明演示、7 组主站屏幕及语言组合，以及 26 种宽度与 4 种语言组合下的简历入口、导航与分栏边界。无实机数据可确定原来卡顿的唯一原因。
+- 上次抽查的公开站点响应显示 Cloudflare HIT，经过 AMS 节点，单次首字节约 0.84 秒。该节点不能反映中国大陆体验。上线后建议在移动、联通、电信分别测冷启动、二次打开和后台恢复，记录 TTFB、LCP、首屏请求体积和失败资源，区分网络延迟与浏览器渲染问题。
+- 若中国大陆首字节等待仍高，优先评估合规的大陆静态资源分发或境内镜像。Cloudflare 中国网络需企业方案、单独订阅、备案或许可及内容审核，详见 [Cloudflare 接入说明](https://developers.cloudflare.com/china-network/get-started/)。暂不建议仅凭一次外地测量更换 DNS 或购买方案。
+
+## 后续更新与验证
+
+本机已在 Codex 建立每天 20 时 30 分检查公开投稿的维护任务。需要这台设备上的 Codex 可运行，平台页面也须可访问。任务与压缩包相互独立，解压到别的机器不会复制定时任务。每累计 5 条已核实的新作更新一次本地版本，不自动推送或部署。初始 122 条作为基线。
+
+- 通过 `python3 build/catalog/update.py` 检查并写入满批作品。直接运行 `python3 build/release.py --check` 可执行六项清单测试、资源校验和品牌元信息检查。
+- `python3 build/release.py --output ../Gagadodo-new.zip` 自动计算离线缓存版本并打包。输出文件应使用新名称。更新发明后，同时检查咕嘎身旁的两件道具和跳转目标。
+- 浏览器自动化复测可在装好 Node.js 后运行 `npm install` 和 `npx playwright install chromium`。另开终端运行 `python3 preview.py --port 8197 --no-open`，再运行 `npm run qa`。发明馆全量渲染测试的端口与命令见 `build/lab/README.md`。仅修改引擎依赖时需要 `npm run engine`。
+- 首页与交互代码在 `web/js/start.js`，求职介绍和咕嘎旁白在 `web/js/person.js`，响声及时间点在 `web/js/audio.js` 和 `web/js/signals.js`。求职分栏在 profile.js。替换案例时同步检查该文件及 build/release.py 中的编号。配乐与星空在 ambience.js，颜色与过渡在 motion.css。生成两份 PDF 时保持预览服务运行，执行 node build/resume.cjs，作品链接由 build/selected.json 提供。新发明应补充对应的演示阶段和声音。重新生成品牌分享图时，预览服务开启后运行 `node build/social.cjs`。
+- 将来转为纯粉丝站时，需要一起处理角色入口、首页介绍、脚本文件中的个人资料、联系信息、简历页面、两个 PDF、人物模型与图片，并同步修改打包验证和缓存清单，再检查旧链接与搜索缓存。仅隐藏按钮仍会留下可直接访问的文件。
+
+## 设计参考
+
+[Adham Dannaway](https://www.adhamdannaway.com/) 把人物和专业方向放在同一个视野里。[Brittany Chiang](https://brittanychiang.com/) 在项目说明中关联职责、实际工作和技术。这里采用左右两侧的可点标签，让人物指向对应能力，再从首页进入真实脚本与分镜。角色和发明的近看、转动和细节演示也参考了 [Apple 产品页](https://www.apple.com/airpods-pro/) 的展示节奏。站内保留原三段导航，外部分享图只呈现品牌、咕嘎和作品类别。键盘焦点、跳转和提示参考 [W3C 无障碍设计建议](https://www.w3.org/WAI/tips/designing/)。
+
+[Bruno Simon](https://bruno-simon.com/) 把操作说明放进场景，工作台沿用这种就近提示的方式。[Linear](https://linear.app/) 用标题、演示和细节的顺序控制信息密度，求职区因此先展示岗位、数字与联系方式。声音取舍参考 [Josh W. Comeau 的界面音效实例](https://www.joshwcomeau.com/react/announcing-use-sound-react-hook/)。本站使用自己的实现和原包资产。
+
+## 实机演示与验证边界
+
+配套演示由本地 Chromium 按 24 帧逐帧录制。保留咕嘎与机关音效，录制时暂停背景乐，方便比较互动反馈。音乐自动播放、手势恢复、换曲、暂停和音量记忆另行测试。录屏不代表低端真机帧率。网站没有向公网推送，外部搜索结果和中国大陆实际线路仍需上线后观察。

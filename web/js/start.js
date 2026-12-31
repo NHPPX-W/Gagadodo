@@ -1,0 +1,681 @@
+import { setupPage, loadedNote } from './core.js';
+import { player, sky, burst } from './ambience.js';
+import { portfolio } from './profile.js';
+import { people, identity } from './person.js';
+import { effects, say, stop } from './audio.js';
+import {
+  $,
+  $$,
+  txt,
+  lang,
+  low,
+  get,
+  icon,
+  translate,
+  expand,
+  close,
+  notice,
+  setLanguage,
+  policyLinks,
+  motion,
+  read,
+  save,
+  offline,
+} from './core.js';
+const sleepImages =
+  'IntersectionObserver' in window
+    ? new IntersectionObserver(
+        (entries) => {
+          for (const e of entries)
+            if (e.isIntersecting) {
+              const img = e.target;
+              img.src = img.dataset.src;
+              delete img.dataset.src;
+              sleepImages.unobserve(img);
+            }
+        },
+        { rootMargin: '100px 85px' },
+      )
+    : null;
+const listen = new MutationObserver((changes) => {
+  for (const ch of changes) {
+    for (const node of ch.addedNodes)
+      if (node.nodeType === 1) {
+        const images = node.matches('img[data-src]') ? [node] : node.querySelectorAll('img[data-src]');
+        images.forEach((img) => {
+          if (sleepImages) sleepImages.observe(img);
+          else img.src = img.dataset.src;
+        });
+      }
+    for (const node of ch.removedNodes)
+      if (node.nodeType === 1)
+        node.querySelectorAll('img[data-src]').forEach((i) => sleepImages?.unobserve(i));
+  }
+});
+listen.observe($('main'), { childList: true, subtree: true });
+const labels = {
+  skip: '跳到正文|Skip to content|本文へ|본문으로',
+  people: '人物|Characters|キャラクター|캐릭터',
+  tapes: '作品|Films|アニメ|영상',
+  lab: '发明馆|Inventions|発明館|발명관',
+  resume: '简历|Résumé|履歴書|이력서',
+  music: '配乐|Music|音楽|음악',
+  guga: '咕嘎|Guga|グガ|구가',
+  creator: '创作者|Creator|作者|제작자',
+  wu: '吴锦源|Ryan Wu|Ryan Wu|Ryan Wu',
+  drag: '点击互动，拖动旋转|Tap to interact, drag to rotate|タップで反応、ドラッグで回転|탭하여 대화, 드래그하여 회전',
+  enable: '开启 3D|Enable 3D|3D を開く|3D 켜기',
+  zoom: '近看|Close-up|拡大|확대',
+  views: '三视图|Three views|三面図|삼면도',
+  spin: '自动旋转|Auto-rotate|自動回転|자동 회전',
+  reset: '归位|Reset|リセット|초기화',
+  archive: '动画作品|Film library|ビデオライブラリ|영상 보관함',
+  random: '随机看|Surprise me|おまかせ|랜덤 보기',
+  order: '切换排序方向|Reverse order|順序を逆にする|정렬 방향 전환',
+  rules: '收录说明|About this archive|収録方針|수록 기준',
+  follow: '更多动态|Follow along|最新情報|더 보기',
+  douyin: '抖音 ↗|Douyin ↗|Douyin ↗|더우인 ↗',
+  workshop: '发明档案馆|Invention lab|発明ラボ|발명 연구실',
+  index: '图鉴|Catalog|図鑑|도감',
+  try: '试机|Try it|試す|실행',
+  prev: '上一件|Previous|前へ|이전',
+  next: '下一件|Next|次へ|다음',
+  top: '回到顶部|Back to top|上に戻る|맨 위로',
+  close: '关闭|Close|閉じる|닫기',
+  credits:
+    '© 2026 嘎嘎多多 · 非商业同人创作，AI 辅助制作。与 SHIFT UP 等权利人无隶属或授权关系。|© 2026 Gagadodo · Non-commercial, AI-assisted fan work. Unaffiliated with SHIFT UP and other rights holders.|© 2026 Gagadodo · AI を活用した非営利の二次創作です。SHIFT UP 等の権利者とは関係ありません。|© 2026 Gagadodo · AI를 활용한 비영리 팬 창작물로 SHIFT UP 등 권리자와 무관합니다.',
+};
+translate(labels);
+setLanguage();
+policyLinks();
+if (lang !== 'zh') $('#resumeLink').href = '/resume/?lang=' + lang;
+effects();
+setupPage();
+sky();
+player();
+$('#close').onclick = () => close();
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('#reader').hidden) {
+    e.preventDefault();
+    close();
+  }
+});
+document.addEventListener(
+  'error',
+  (e) => {
+    if (e.target.tagName === 'IMG' && e.target.closest('.cover')) e.target.hidden = true;
+  },
+  true,
+);
+window.addEventListener('offline', () => notice(offline));
+window.addEventListener('online', () =>
+  notice(txt('网络已恢复|Back online|再接続しました|다시 연결되었습니다')),
+);
+const stage = $('#stage'),
+  figure = $('#figure'),
+  power = $('#power');
+let poster = $('#poster');
+let hero = null,
+  person = 'wu',
+  loaded = '',
+  busy = null,
+  zoom = false,
+  serial = 0,
+  topic = -1,
+  paused = read('flat', false),
+  visible = true,
+  speechTimer,
+  drag = null,
+  heroReady = false;
+function status() {
+  loadedNote(
+    $('#loadNote'),
+    !!busy,
+    '正在载入角色，可先看资料或三视图|Loading 3D. Explore the profile or the three views.|3D 読込中。プロフィールもご覧ください|3D 로딩 중입니다. 삼면도도 볼 수 있어요',
+  );
+  power.lastElementChild.textContent = busy
+    ? txt('载入中…|Loading…|読込中…|로딩 중…')
+    : loaded
+      ? txt('暂停 3D|Pause 3D|3D 停止|3D 끄기')
+      : txt(labels.enable);
+  power.setAttribute('aria-pressed', !!loaded);
+  stage.classList.toggle('loaded', !!loaded);
+}
+function drop(failed = false) {
+  serial++;
+  hero?.destroy();
+  hero = null;
+  busy = null;
+  loaded = '';
+  status();
+  if (failed)
+    notice(
+      txt(
+        '3D 暂不可用，可用三视图查看或点按重试|3D unavailable. Try again or open the three views.|3D を読めません。三面図も利用できます|3D를 불러오지 못했습니다. 삼면도를 확인하세요',
+      ),
+    );
+}
+async function activate(gesture) {
+  if (loaded === person) {
+    if (gesture) hero?.act(gesture);
+    return hero;
+  }
+  if (busy) {
+    if (gesture) busy.then((h) => h?.act(gesture));
+    return busy;
+  }
+  const token = ++serial;
+  busy = (async () => {
+    try {
+      const { createActor } = await import('./actor.js');
+      if (token !== serial) return;
+      hero ??= createActor($('#model'), low, () => drop(true));
+      hero.visible(visible && $('#reader').hidden);
+      if (!(await hero.select(person)) || token !== serial) return;
+      loaded = person;
+      hero.zoom(zoom);
+      if (gesture) hero.act(gesture);
+      return hero;
+    } catch {
+      if (token === serial) drop(true);
+    } finally {
+      if (token === serial) {
+        busy = null;
+        status();
+      }
+    }
+  })();
+  status();
+  return busy;
+}
+function act(name, explicit = false) {
+  if (loaded) hero.act(name);
+  else if (explicit && !paused && navigator.onLine) activate(name);
+}
+function speak(s) {
+  const el = $('#speech');
+  el.textContent = txt(s);
+  el.hidden = false;
+  clearTimeout(speechTimer);
+  speechTimer = setTimeout(() => (el.hidden = true), person === 'wu' ? 2400 : 1150);
+}
+function near(v) {
+  zoom = v;
+  stage.classList.toggle('closeup', zoom);
+  $('#zoom').setAttribute('aria-pressed', zoom);
+  hero?.zoom(zoom);
+}
+function setPerson(key, first = false) {
+  if (!first) cv.back();
+  const who = people[key],
+    g = key === 'guga';
+  if (!first && person === key) {
+    if (g) voice('咕嘎');
+    act(g ? 'Wave' : 'Bow', true);
+    return;
+  }
+  if (!first && $('#reader').dataset.view === 'about') close(false);
+  if (!first) {
+    hero?.focus(0, 0);
+    serial++;
+    busy = null;
+    loaded = '';
+    status();
+    near(false);
+    $('#speech').hidden = true;
+  }
+  person = key;
+  topic = -1;
+  $$('[data-person]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.person === key));
+  identity(key);
+  stop('voice');
+  if (!first) {
+    const next = poster.cloneNode(false);
+    next.removeAttribute('src');
+    poster.replaceWith(next);
+    poster = next;
+  }
+  poster.src = '/media/characters/' + key + '-hero.webp';
+  poster.alt = txt(labels[key]);
+  figure.setAttribute('aria-label', txt(labels[key]) + ' · ' + txt(labels.drag));
+  if (!first && g) voice('咕嘎');
+  $('#welcome').textContent = txt(
+    g
+      ? '轻点道具，去工作台试一试。|Tap a gadget to try it on the workbench.|道具をタップして試そう。|소품을 눌러 사용해 보세요.'
+      : '谢谢你来看我的作品。点人物旁的标签，看看一集动画怎么诞生。|Thanks for visiting. Choose a label to explore how I make an episode.|ご訪問ありがとうございます。ラベルから制作の流れをご覧ください。|방문해 주셔서 감사합니다. 버튼으로 제작 과정을 살펴보세요.',
+  );
+  $('#gadgets').innerHTML = g
+    ? ['0005', '0019']
+        .map(
+          (id, j) =>
+            '<button data-machine="' +
+            id +
+            '"><img src="/media/inventions/' +
+            id +
+            '.webp" alt=""><span>' +
+            txt(j ? '智能翻译机|Translator|翻訳機|번역기' : '测谎仪|Lie detector|嘘発見器|거짓말 탐지기') +
+            icon('out', 13) +
+            '</span></button>',
+        )
+        .join('')
+    : '';
+  $$('[data-machine]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        act('Cheer');
+        burst();
+        openLab(b.dataset.machine);
+      }),
+  );
+  $('#cta').firstChild.onclick = () => {
+    act(g ? 'Hop' : 'Show');
+    window.dispatchEvent(new Event(g ? 'episodes' : 'featured'));
+  };
+  $('#cta').lastChild.onclick = (e) => {
+    if (g) {
+      act('Cheer');
+      openLab(topic === 1 ? '0001' : items.at(-1)?.id);
+    } else if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      e.preventDefault();
+      cv.open(4);
+    }
+  };
+  const buttons = $$('[data-topic]');
+  buttons.forEach((b, i) => {
+    b.setAttribute('aria-controls', g ? 'lead' : 'focusCard');
+    const focus = () => {
+      if (!motion.matches) hero?.focus(i % 2 === 0 ? -1 : 1, i < 2 ? -0.28 : 0.35);
+    };
+    b.onpointerenter = (e) => {
+      if (e.pointerType === 'mouse') focus();
+    };
+    b.onfocus = focus;
+    b.onblur = b.onpointerleave = () => hero?.focus(0, 0);
+    b.onclick = () => {
+      hero?.focus(0, 0);
+      if (loaded) hero.angle(0);
+      if (!g) {
+        cv.open(i);
+        return;
+      }
+      topic = topic === i ? -1 : i;
+      const item = who.topics[topic];
+      buttons.forEach((a, j) => a.setAttribute('aria-pressed', j === topic));
+      $('#lead').innerHTML = item ? '<b>' + txt(item[1]) + '</b>' + txt(item[4]) : txt(who.intro);
+      animateIn($('#lead'));
+      act(i === 0 ? 'Peek' : 'Hop', true);
+      voice(i === 0 ? '咕' : '嘎');
+      $('#cta').lastChild.innerHTML =
+        icon('cube') + txt(topic === 1 ? '送早餐|Send toast|朝食を運ぶ|아침 배달' : who.cta2);
+    };
+  });
+  if (!first) {
+    for (const id of [
+      '.introCopy',
+      '#topics',
+      '#numbers',
+      '#gadgets',
+      '#figure',
+      '#cta',
+      '#contact',
+      '#welcome',
+    ])
+      animateIn($(id));
+    if (!paused && (!low || hero) && navigator.onLine) activate('Welcome');
+  }
+}
+function animateIn(el) {
+  if (!motion.matches)
+    el.animate(
+      [
+        { opacity: 0.25, transform: 'translateY(9px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 380, easing: 'ease-out' },
+    );
+}
+const cv = portfolio({
+  act(...a) {
+    clearTimeout(switching);
+    hero?.angle(0);
+    hero?.focus(0, 0);
+    near(false);
+    act(...a);
+  },
+  work(i, id) {
+    if (i <= 1 && archive) {
+      archive.open(id, i === 0 ? 'stories' : 'prompts');
+      return;
+    }
+    if (i <= 1)
+      notice(
+        txt('正在载入作品，可在下方重试|Loading films. Retry below.|作品を読込中です|영상 로딩 중입니다'),
+      );
+    dispatchEvent(new Event('featured'));
+    location.hash = 'works';
+  },
+});
+$('.anchors a[href="#about"]').addEventListener('click', cv.back);
+let switching;
+$('#resumeLink').onclick = (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  clearTimeout(switching);
+  if (person === 'guga') setPerson('wu');
+  cv.open(4);
+};
+function choose(key) {
+  clearTimeout(switching);
+  if (motion.matches || key === person) {
+    setPerson(key);
+    return;
+  }
+  for (const id of [
+    '.introCopy',
+    '#topics',
+    '#numbers',
+    '#gadgets',
+    '#figure',
+    '#cta',
+    '#contact',
+    '#welcome',
+  ])
+    $(id).animate([{ opacity: 1 }, { opacity: 0.08 }], { duration: 150 });
+  switching = setTimeout(() => setPerson(key), 145);
+}
+setPerson(person, true);
+$$('[data-person]').forEach((b) => (b.onclick = () => choose(b.dataset.person)));
+status();
+power.onclick = () => {
+  if (busy || loaded) {
+    paused = true;
+    save('flat', true);
+    drop();
+  } else {
+    paused = false;
+    save('flat', false);
+    activate('Welcome');
+  }
+};
+$('#zoom').onclick = () => {
+  near(!zoom);
+  if (!loaded && !paused && navigator.onLine) activate('Look');
+};
+$('#reset').onclick = () => {
+  cv.back();
+  if (topic !== -1) {
+    topic = -1;
+    $('#topics [aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
+    $('#lead').textContent = txt(people[person].intro);
+    $('#cta').firstChild.innerHTML = icon('play') + txt(people[person].cta);
+    if (person === 'guga') $('#cta').lastChild.innerHTML = icon('cube') + txt(people.guga.cta2);
+  }
+  near(false);
+  hero?.angle(0);
+  $('#speech').hidden = true;
+  act('Nod');
+};
+$('#angles').onclick = () => {
+  expand(
+    txt(labels.views),
+    '<div class="gallery">' +
+      ['front', 'side', 'back']
+        .map(
+          (v, i) =>
+            '<figure><button data-angle="' +
+            i +
+            '"><img src="/media/characters/' +
+            person +
+            '-' +
+            v +
+            '.webp?v=16" alt="' +
+            txt(labels[person]) +
+            '"></button><figcaption>' +
+            [txt('正面|Front|正面|앞'), txt('侧面|Side|側面|옆'), txt('背面|Back|背面|뒤')][i] +
+            '</figcaption></figure>',
+        )
+        .join('') +
+      '</div>',
+    'about',
+  );
+  $$('[data-angle]').forEach(
+    (b) =>
+      (b.onclick = async () => {
+        close();
+        $('#about').scrollIntoView({ behavior: 'instant' });
+        near(false);
+        paused = false;
+        (await activate())?.angle((-Number(b.dataset.angle) * Math.PI) / 2);
+      }),
+  );
+};
+function voice(s) {
+  burst();
+  say(s);
+  speak(s);
+}
+function interact(y = 0.3) {
+  const g = person === 'guga',
+    i = y < 0.42 ? 0 : y < 0.76 ? 1 : 2;
+  if (g) {
+    act(['Peek', 'Hop', 'Spin'][i], true);
+    voice(['咕', '咕嘎', '嘎'][i]);
+  } else {
+    act(['Nod', 'Wave', 'Bow'][i], true);
+    speak(
+      [
+        '你好，我是吴锦源。|Hi, I’m Ryan.|こんにちは、Ryan です。|안녕하세요, Ryan입니다.',
+        '点项目经历，看看我怎么做短片。|Explore my projects.|制作事例をご覧ください。|프로젝트를 살펴보세요.',
+        '感谢你来看我的作品。|Thanks for visiting.|ご覧いただきありがとう。|방문해 주셔서 감사합니다.',
+      ][i],
+    );
+  }
+}
+figure.onpointerdown = (e) => {
+  if (e.button !== 0) return;
+  figure.setPointerCapture(e.pointerId);
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: e.clientX, turn: 0, moved: false };
+};
+figure.onpointermove = (e) => {
+  if (!drag && loaded && e.pointerType === 'mouse' && !motion.matches) {
+    const box = figure.getBoundingClientRect();
+    hero.focus(((e.clientX - box.left) / box.width) * 2 - 1, (e.clientY - box.top) / box.height - 0.35);
+  }
+  if (drag?.id !== e.pointerId) return;
+  if (paused) return;
+  const x = Math.abs(e.clientX - drag.start),
+    y = Math.abs(e.clientY - drag.y);
+  if (!drag.moved && (x < 7 || x < y)) return;
+  const dx = ((e.clientX - drag.x) * 6) / figure.clientWidth;
+  drag.x = e.clientX;
+  if (loaded) hero.rotate(dx);
+  else {
+    drag.turn += dx;
+    if (!drag.moved) {
+      const savedDrag = drag;
+      activate().then((h) => h?.rotate(savedDrag.turn));
+    }
+  }
+  drag.moved = true;
+};
+figure.onpointerup = (e) => {
+  if (drag?.id !== e.pointerId) return;
+  if (!drag.moved && Math.abs(drag.start - e.clientX) + Math.abs(drag.y - e.clientY) < 7)
+    interact((e.clientY - figure.getBoundingClientRect().top) / figure.clientHeight);
+  drag = null;
+};
+figure.onpointerleave = () => hero?.focus(0, 0);
+figure.onpointercancel = () => (drag = null);
+figure.onkeydown = (e) => {
+  if ([' ', 'Enter', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+    e.preventDefault();
+    if (e.key.startsWith('Arrow') && !paused)
+      activate().then((h) => h?.rotate(e.key === 'ArrowRight' ? 0.42 : -0.42));
+    else interact(0.5);
+  }
+};
+const restored =
+  !navigator.onLine ||
+  performance.getEntriesByType('navigation')[0]?.type === 'back_forward' ||
+  document.wasDiscarded;
+new IntersectionObserver(
+  ([e]) => {
+    visible = e.isIntersecting;
+    hero?.visible(visible && $('#reader').hidden);
+    if (visible && heroReady && !low && !paused && !restored && !loaded && !busy) activate('Welcome');
+  },
+  { threshold: 0.05 },
+).observe(stage);
+if (!low && !paused && !restored)
+  setTimeout(() => {
+    heroReady = true;
+    if (visible && !loaded && !busy && !document.hidden && !paused) activate('Welcome');
+  }, 1900);
+const nav = $$('.anchors a');
+let queued = false;
+function updateNav() {
+  queued = false;
+  const i = ['inventions', 'works', 'about'].findIndex(
+    (k) => $('#' + k).getBoundingClientRect().top < innerHeight * 0.38,
+  );
+  nav.forEach((el, n) => {
+    if (n === Math.max(0, 2 - i)) el.setAttribute('aria-current', 'location');
+    else el.removeAttribute('aria-current');
+  });
+}
+addEventListener(
+  'scroll',
+  () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(updateNav);
+    }
+  },
+  { passive: true },
+);
+updateNav();
+window.addEventListener('pageshow', () => {
+  updateNav();
+  hero?.visible(visible && $('#reader').hidden);
+});
+window.addEventListener('pagehide', () => hero?.visible(false));
+addEventListener('readeropen', () => hero?.visible(false));
+addEventListener('readerclose', () => hero?.visible(visible));
+let lab,
+  archive,
+  items = [],
+  videos = [],
+  initialId;
+const openLab = (id) => {
+  initialId = id;
+  location.hash = 'inventions';
+  if (lab) lab.go(id);
+  else fetchData();
+};
+const translated = ['ja', 'ko'].includes(lang);
+const names = translated ? get('/data/titles.json').catch(() => ({})) : Promise.resolve({});
+const translations = translated ? get('/data/lab-i18n.json').catch(() => []) : Promise.resolve([]);
+const retryText = txt('暂时无法加载，点此重试|Could not load. Retry|再試行|다시 시도');
+let waitingV = false,
+  waitingI = false,
+  filmTries = 0,
+  labTries = 0,
+  highlight = false;
+addEventListener('featured', () => {
+  highlight = 'featured';
+});
+addEventListener('episodes', () => {
+  highlight = 'episodes';
+});
+function retry(el, fn) {
+  el.hidden = false;
+  el.innerHTML = '<div class="empty"><button class="smallbtn">' + retryText + '</button></div>';
+  el.querySelector('button').onclick = fn;
+}
+async function films() {
+  if (waitingV || archive) return;
+  waitingV = true;
+  try {
+    const [v, lib] = await Promise.all([
+      get('/data/videos.json'),
+      filmTries++ ? import('./archive.js?r=' + filmTries) : import('./archive.js'),
+    ]);
+    videos.splice(0, videos.length, ...v);
+    const latest = videos.filter((v) => v.series === 'episode').sort((a, b) => b.episode - a.episode)[0];
+    if (latest) people.guga.stats[1][0] = String(latest.episode);
+    archive = lib.createLibrary(videos, items, openLab);
+    lab?.refresh();
+    if (highlight) dispatchEvent(new Event(highlight));
+    if (translated)
+      names.then((d) => {
+        for (const video of videos) video.localized = d[video.id]?.[lang];
+        archive.refresh();
+      });
+  } catch {
+    retry($('#list'), films);
+  } finally {
+    waitingV = false;
+  }
+}
+async function workshop() {
+  if (waitingI || lab) return;
+  waitingI = true;
+  try {
+    const [i, shop] = await Promise.all([
+      get('/data/inventions.json'),
+      labTries++ ? import('./workshop.js?r=' + labTries) : import('./workshop.js'),
+    ]);
+    items.splice(0, items.length, ...i);
+    people.guga.stats[2][0] = String(items.length);
+    $('#labFailure').hidden = true;
+    $('#bench').hidden = false;
+    $('.rail').hidden = false;
+    lab = shop.createWorkshop(items, videos, (id) => archive?.open(id), initialId);
+    archive?.refresh();
+    if (translated)
+      translations.then((d) => {
+        for (const item of items) {
+          const local = d.find((t) => t.id === item.id)?.[lang];
+          if (local) {
+            item[lang] = local.name;
+            item.descEn = local.desc;
+            item.useEn = local.use;
+            item.actionEn = local.action;
+          }
+        }
+        lab.refresh();
+        archive?.refresh();
+      });
+  } catch {
+    $('#bench').hidden = true;
+    $('.rail').hidden = true;
+    retry($('#labFailure'), workshop);
+  } finally {
+    waitingI = false;
+  }
+}
+let firstNavigation = true;
+async function fetchData() {
+  const anchor = location.hash;
+  const initial = firstNavigation;
+  firstNavigation = false;
+  await Promise.allSettled([films(), workshop()]);
+  if (
+    initial &&
+    anchor === location.hash &&
+    ['#works', '#inventions'].includes(anchor) &&
+    !restored &&
+    !$('#watch') &&
+    performance.getEntriesByType('navigation')[0]?.type === 'navigate'
+  ) {
+    requestAnimationFrame(() => $(anchor)?.scrollIntoView({ behavior: 'instant' }));
+  }
+}
+fetchData();
+addEventListener('online', fetchData);
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  const install = () =>
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
+  if (document.readyState === 'complete') install();
+  else addEventListener('load', install, { once: true });
+}

@@ -1,0 +1,15 @@
+{
+  "name": "gagadodo-site",
+  "private": true,
+  "version": "18.0.0",
+  "description": "Gagadodo static site and optional local QA tooling",
+  "scripts": {
+    "engine": "esbuild build/engine.source.js --bundle --minify --format=esm --outfile=web/js/engine.js",
+    "qa": "node build/qa/fallbacks.cjs && node build/qa/interaction.cjs && node build/qa/layout.cjs && node build/qa/reopen.cjs && node build/qa/sounds.cjs && node build/qa/profile.cjs && node build/qa/responsive.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.60.0",
+    "esbuild": "0.25.12",
+    "three": "0.180.0"
+  }
+}
