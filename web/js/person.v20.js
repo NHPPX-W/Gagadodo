@@ -102,8 +102,20 @@ export function identity(key) {
   $('#contact').hidden = g;
   $('#contact').innerHTML = g
     ? ''
-    : '<a href="mailto:' +
+    : '<div class="contactRow wechatRow"><button type="button" class="contactLink" id="wechatCopy" title="' +
+      txt('点击复制微信号|Click to copy the WeChat ID|クリックでWeChat IDをコピー|클릭하여 위챗 ID 복사') +
+      '"><span class="contactBadge" aria-hidden="true">' +
+      txt('微|W|微|위') +
+      '</span><span>' +
+      txt('微信|WeChat|WeChat|위챗') +
+      ' <b>wjy555554444</b></span></button><button class="round" id="copyWechat" aria-label="' +
+      txt('复制微信号|Copy WeChat ID|WeChat IDをコピー|위챗 ID 복사') +
+      '">' +
+      icon('copy', 16) +
+      '</button></div><div class="contactRow emailRow"><a href="mailto:' +
       email +
+      '" title="' +
+      txt('点击复制邮箱|Click to copy the email|クリックでアドレスをコピー|클릭하여 이메일 복사') +
       '">' +
       icon('mail', 19) +
       email +
@@ -111,11 +123,13 @@ export function identity(key) {
       txt('复制邮箱|Copy email|アドレスをコピー|이메일 복사') +
       '">' +
       icon('copy', 16) +
-      '</button>';
+      '</button></div>';
   if (!g) {
+    const wechatCopy = () => copy('wjy555554444');
+    $('#wechatCopy').onclick = wechatCopy;
+    $('#copyWechat').onclick = wechatCopy;
     /* Clicking the address copies it (no mail app / no navigation). */
     const mail = $('#contact a');
-    mail.title = txt('点击复制邮箱|Click to copy the email|クリックでアドレスをコピー|클릭하여 이메일 복사');
     mail.onclick = (e) => {
       e.preventDefault();
       copy(email);

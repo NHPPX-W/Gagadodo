@@ -1,7 +1,7 @@
 import { setupPage, loadedNote } from './core.js';
-import { player, sky, burst } from './ambience.js';
-import { portfolio } from './profile.v19.js';
-import { people, identity } from './person.v19.js';
+import { player, sky, burst, decor } from './ambience.v20.js';
+import { portfolio } from './profile.v20.js';
+import { people, identity } from './person.v20.js';
 import { effects, say, stop } from './audio.js';
 import {
   $,
@@ -69,6 +69,8 @@ const labels = {
   views: '三视图|Three views|三面図|삼면도',
   spin: '自动旋转|Auto-rotate|自動回転|자동 회전',
   reset: '归位|Reset|リセット|초기화',
+  actions: '动作|Actions|アクション|동작',
+  actionsTitle: '咕嘎动作台|Guga’s moves|グガのアクション|구가의 동작',
   archive: '动画作品|Film library|ビデオライブラリ|영상 보관함',
   random: '随机看|Surprise me|おまかせ|랜덤 보기',
   order: '切换排序方向|Reverse order|順序を逆にする|정렬 방향 전환',
@@ -105,7 +107,65 @@ policyLinks();
 if (lang !== 'zh') $('#resumeLink').href = '/resume/?lang=' + lang;
 effects();
 setupPage();
+/* 日夜主题：默认跟随本地时间（06:00–18:00 白天，其余夜晚）；右上角手动切换只在本次会话生效。 */
+const themeToggle = $('.themeToggle');
+const autoTheme = () => {
+  const h = new Date().getHours();
+  return h >= 6 && h < 18 ? 'day' : 'night';
+};
+const sessionTheme = () => {
+  try {
+    const v = sessionStorage.getItem('gagadodo-theme');
+    return v === 'day' || v === 'night' ? v : '';
+  } catch {
+    return '';
+  }
+};
+function paintTheme() {
+  const night = document.documentElement.dataset.theme === 'night';
+  if (themeToggle) {
+    themeToggle.innerHTML = icon(night ? 'sun' : 'moon');
+    themeToggle.setAttribute('aria-pressed', night);
+    themeToggle.title = txt(
+      night
+        ? '当前夜晚 · 点击切换到白天|Night · switch to day|夜・クリックで昼へ|밤 · 클릭하면 낮'
+        : '当前白天 · 点击切换到夜晚|Day · switch to night|昼・クリックで夜へ|낮 · 클릭하면 밤',
+    );
+    themeToggle.setAttribute('aria-label', themeToggle.title);
+  }
+  document
+    .querySelector('meta[name=theme-color]')
+    ?.setAttribute('content', night ? '#0b1124' : '#f8f9ff');
+}
+function setTheme(next, manual = false) {
+  const apply = () => {
+    document.documentElement.dataset.theme = next;
+    if (manual) {
+      try {
+        sessionStorage.setItem('gagadodo-theme', next);
+      } catch {}
+    }
+    paintTheme();
+    window.dispatchEvent(new Event('palette'));
+  };
+  if (document.startViewTransition && !low && !motion.matches) document.startViewTransition(apply);
+  else apply();
+}
+if (themeToggle)
+  themeToggle.onclick = () =>
+    setTheme(document.documentElement.dataset.theme === 'night' ? 'day' : 'night', true);
+paintTheme();
+const keepTimeTheme = () => {
+  if (sessionTheme()) return;
+  const next = autoTheme();
+  if (document.documentElement.dataset.theme !== next) setTheme(next);
+};
+setInterval(keepTimeTheme, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) keepTimeTheme();
+});
 sky();
+decor();
 player();
 $('#close').onclick = () => close();
 document.addEventListener('keydown', (e) => {
@@ -150,7 +210,7 @@ function status() {
   loadedNote(
     $('#loadNote'),
     loading,
-    '正在载入角色，可先看资料或三视图|Loading 3D. Explore the profile or the three views.|3D 読込中。プロフィールもご覧ください|3D 로딩 중입니다. 삼면도도 볼 수 있어요',
+    '咕嘎还在思考中…|Guga is still thinking…|グガはまだ考え中…|구가가 아직 생각 중이에요…',
   );
   power.lastElementChild.textContent = loading
     ? txt('载入中…|Loading…|読込中…|로딩 중…')
@@ -176,6 +236,7 @@ function drop(failed = false) {
     );
 }
 async function activate(gesture) {
+  if (person === 'wu') gesture = null;
   if (!busy && loaded === person) {
     if (gesture) hero?.act(gesture);
     return hero;
@@ -239,6 +300,8 @@ function warmOther() {
   }, 900);
 }
 function act(name, explicit = false) {
+  /* 动作与互动只属于咕嘎；吴锦源保持安静的展示姿态。 */
+  if (person === 'wu') return;
   if (loaded) hero.act(name);
   else if (explicit && !paused && navigator.onLine) activate(name);
 }
@@ -255,13 +318,99 @@ function near(v) {
   $('#zoom').setAttribute('aria-pressed', zoom);
   hero?.zoom(zoom);
 }
+/* 咕嘎动作台：当前 12 段动作 + 旧版独有的 11 段动作 + 3 个派生动作。 */
+const gugaMoves = [
+  ['Wave', '挥手|Wave|手を振る|손 흔들기'],
+  ['WaveL', '左鳍挥手|Left-fin wave|左ヒレで手を振る|왼쪽 날개 흔들기'],
+  ['Cheer', '欢呼|Cheer|歓声|환호'],
+  ['Spin', '转圈|Spin|一回転|한 바퀴 돌기'],
+  ['Dance', '跳舞|Dance|ダンス|춤추기'],
+  ['Jump', '跳起来|Jump|ジャンプ|점프'],
+  ['Hop', '蹦蹦跳|Hop|ぴょんぴょん|깡충깡충'],
+  ['Flap', '扑翅|Flap|羽ばたき|날개 치기'],
+  ['Fly', '飞起来|Fly|飛ぶ|날기'],
+  ['Peck', '啄啄|Peck|つつく|쪼기'],
+  ['Waddle', '摇摇摆摆|Waddle|よちよち歩き|뒤뚱뒤뚱'],
+  ['March', '正步走|March|行進|행진'],
+  ['Strut', '神气走|Strut|誇らしげに歩く|당당하게 걷기'],
+  ['Crouch', '蹲下|Crouch|しゃがむ|웅크리기'],
+  ['ThumbsUp', '竖拇指|Thumbs up|サムズアップ|엄지 척'],
+  ['Shake', '甩一甩|Shake|ぷるぷる|흔들기'],
+  ['Peek', '探头|Peek|のぞく|살짝 엿보기'],
+  ['Look', '张望|Look|見回す|둘러보기'],
+  ['Nod', '点头|Nod|うなずく|끄덕이기'],
+  ['Bow', '鞠躬|Bow|お辞儀|고개 숙이기'],
+  ['Show', '展示|Show|見せる|보여주기'],
+  ['Welcome', '欢迎|Welcome|ようこそ|환영'],
+  ['Present', '介绍|Present|紹介|소개'],
+  ['Review', '端详|Review|じっくり見る|살펴보기'],
+  ['Acknowledge', '回应|Acknowledge|うなずいて応える|반응하기'],
+];
+const actionPanel = $('#actionPanel'),
+  actionList = $('#actionList'),
+  actionNow = $('#actionNow'),
+  actionsToggle = $('#actionsToggle');
+let actionNowTimer;
+if (actionList) {
+  actionList.innerHTML =
+    '<button type="button" class="moveChip surpriseChip" data-surprise="1">' +
+    txt('惊喜|Surprise|サプライズ|깜짝') +
+    '</button>' +
+    gugaMoves
+      .map(
+        ([name, label]) =>
+          '<button type="button" class="moveChip" data-action="' + name + '">' + txt(label) + '</button>',
+      )
+      .join('');
+  actionList.onclick = (e) => {
+    if (e.target.closest('[data-surprise]')) {
+      playGugaMove(gugaMoves[Math.floor(Math.random() * gugaMoves.length)][0]);
+      closeMoves();
+      return;
+    }
+    const b = e.target.closest('[data-action]');
+    if (b) {
+      playGugaMove(b.dataset.action);
+      /* 选好动作就收起动作台，让咕嘎完整地表演给访客看。 */
+      closeMoves();
+    }
+  };
+  $('#actionClose').onclick = () => closeMoves();
+  actionsToggle.onclick = () => closeMoves(actionPanel.hidden);
+}
+function closeMoves(open = false) {
+  if (!actionPanel) return;
+  const show = !!open && person === 'guga';
+  actionPanel.hidden = !show;
+  actionsToggle.setAttribute('aria-expanded', String(show));
+}
+function playGugaMove(name) {
+  if (person !== 'guga') return;
+  act(name, true);
+  if (!actionList) return;
+  actionList.querySelectorAll('[data-action]').forEach((b) => {
+    if (b.dataset.action === name) b.setAttribute('aria-pressed', 'true');
+    else b.removeAttribute('aria-pressed');
+  });
+  const label = gugaMoves.find((m) => m[0] === name);
+  actionNow.textContent = label ? txt(label[1]) : '';
+  if (label) speak(txt(label[1]));
+  clearTimeout(actionNowTimer);
+  actionNowTimer = setTimeout(() => {
+    actionNow.textContent = '';
+    actionList.querySelectorAll('[aria-pressed]').forEach((b) => b.removeAttribute('aria-pressed'));
+  }, 1800);
+  if (['Cheer', 'Dance', 'Spin', 'Jump', 'Fly', 'ThumbsUp', 'March'].includes(name)) burst();
+}
 function setPerson(key, first = false) {
   if (!first) cv.back();
   const who = people[key],
     g = key === 'guga';
   if (!first && person === key) {
-    if (g) voice('咕嘎');
-    act(g ? 'Wave' : 'Bow', true);
+    if (g) {
+      act('Wave', true);
+      voice('咕嘎');
+    }
     return;
   }
   if (!first && $('#reader').dataset.view === 'about') close(false);
@@ -271,6 +420,8 @@ function setPerson(key, first = false) {
     $('#speech').hidden = true;
   }
   person = key;
+  actionsToggle.hidden = !g;
+  if (!g) closeMoves();
   topic = -1;
   $$('[data-person]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.person === key));
   identity(key);
@@ -358,15 +509,24 @@ function setPerson(key, first = false) {
   if (!first) {
     for (const id of [
       '.introCopy',
-      '#topics',
       '#numbers',
-      '#gadgets',
       '#figure',
       '#cta',
       '#contact',
       '#welcome',
     ])
       animateIn($(id));
+    /* 按钮逐个入场：不要给绝对定位按钮的父容器加 transform，否则按钮会先挤到顶部再跳回。 */
+    if (!motion.matches)
+      $$('#topics button, #gadgets button').forEach((b, i) =>
+        b.animate(
+          [
+            { opacity: 0, transform: 'translateY(8px) scale(.96)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 340, delay: i * 28, easing: 'cubic-bezier(.2,.75,.22,1)', fill: 'backwards' },
+        ),
+      );
     if (!paused && (!low || hero) && navigator.onLine) activate('Welcome');
   }
 }
@@ -403,13 +563,6 @@ const cv = portfolio({
 });
 $('.anchors a[href="#about"]').addEventListener('click', cv.back);
 let switching;
-$('#resumeLink').onclick = (e) => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-  e.preventDefault();
-  clearTimeout(switching);
-  if (person === 'guga') setPerson('wu');
-  cv.open(4);
-};
 function choose(key) {
   clearTimeout(switching);
   setPerson(key);
@@ -489,10 +642,15 @@ function interact(y = 0.3) {
   const g = person === 'guga',
     i = y < 0.42 ? 0 : y < 0.76 ? 1 : 2;
   if (g) {
-    act(['Peek', 'Hop', 'Spin'][i], true);
+    const pool =
+      i === 0
+        ? ['ThumbsUp', 'WaveL', 'Shake', 'Peck', 'Nod', 'Look']
+        : i === 1
+          ? ['Dance', 'Jump', 'Hop', 'Spin', 'March', 'Flap', 'Fly']
+          : ['Crouch', 'Strut', 'Waddle', 'Bow', 'Cheer', 'Spin'];
+    act(pool[Math.floor(Math.random() * pool.length)], true);
     voice(['咕', '咕嘎', '嘎'][i]);
   } else {
-    act(['Nod', 'Wave', 'Bow'][i], true);
     speak(
       [
         '你好，我是吴锦源。|Hi, I’m Ryan.|こんにちは、Ryan です。|안녕하세요, Ryan입니다.',
@@ -545,6 +703,21 @@ figure.onkeydown = (e) => {
     else interact(0.5);
   }
 };
+figure.addEventListener('dblclick', () => {
+  if (person === 'guga') playGugaMove('Dance');
+});
+/* 旧版快捷键：咕嘎在场时 1–6 = 挥手 / 介绍 / 鞠躬 / 欢呼 / 跳舞 / 转圈。 */
+const moveKeys = ['Wave', 'Present', 'Bow', 'Cheer', 'Dance', 'Spin'];
+addEventListener('keydown', (e) => {
+  if (person !== 'guga' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (!/^[1-6]$/.test(e.key)) return;
+  if (document.documentElement.classList.contains('readingPanel')) return;
+  if (e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (!$('#about').classList.contains('is-active')) return;
+  e.preventDefault();
+  playGugaMove(moveKeys[Number(e.key) - 1]);
+  closeMoves();
+});
 const restored =
   !navigator.onLine ||
   performance.getEntriesByType('navigation')[0]?.type === 'back_forward' ||
@@ -576,6 +749,7 @@ function enterSection(i) {
   if (id === activeSection) return;
   activeSection = id;
   for (const s of sections) s.classList.toggle('is-active', s.id === id);
+  if (id !== 'about') closeMoves();
   if (!id || firstSection) {
     firstSection = false;
     return;
@@ -764,7 +938,7 @@ async function films() {
   try {
     const [v, lib, notes] = await Promise.all([
       get('/data/videos.json'),
-      filmTries++ ? import('./archive.v19.js?r=' + filmTries) : import('./archive.v19.js'),
+      filmTries++ ? import('./archive.v20.js?r=' + filmTries) : import('./archive.v20.js'),
       get('/data/film-notes.json').catch(() => ({})),
     ]);
     videos.splice(0, videos.length, ...v);
@@ -790,7 +964,7 @@ async function workshop() {
   try {
     const [i, shop] = await Promise.all([
       get('/data/inventions.json'),
-      labTries++ ? import('./workshop.v19.js?r=' + labTries) : import('./workshop.v19.js'),
+      labTries++ ? import('./workshop.v20.js?r=' + labTries) : import('./workshop.v20.js'),
     ]);
     items.splice(0, items.length, ...i);
     people.guga.stats[2][0] = String(items.length);

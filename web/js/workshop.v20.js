@@ -9,7 +9,6 @@ import {
   icon,
   low,
   expand,
-  loadedNote,
   arrive,
   close,
   nameOf,
@@ -22,6 +21,7 @@ import {
 export function createWorkshop(items, videos, openFilm, requested) {
   const cues = feedback();
   const screen = $('.viewport'),
+    info = $('#info'),
     rail = $('#film'),
     power = $('#labPower'),
     auto = $('#auto'),
@@ -52,14 +52,26 @@ export function createWorkshop(items, videos, openFilm, requested) {
   const item = () => items[index];
   const demoText = () => (lang === 'zh' ? item().action : item().actionEn);
   $('#labHint').textContent = txt(
-    '拖动道具可 360° 旋转，点一下试机。下方可以直接换一件。|Drag to rotate 360°. Tap to try it or choose a different invention below.|ドラッグで360°回転。タップで試すか、下で発明を選べます。|드래그해 360° 회전하고 탭해 보세요. 아래에서 다른 발명품을 고를 수 있어요.',
+    '拖动道具可 360° 旋转，向上拖能看到底部；点道具或「试机」按钮演示。左右切换下一件，上一件同理。|Drag to rotate 360°; drag up to see the underside. Tap the prop or “Try it” to play. Use the arrows to slide between inventions.|ドラッグで360°回転、上へドラッグすると裏側が見えます。タップまたは「試す」で再生。左右の矢印で前後の発明へ切り替え。|드래그해 360° 회전하고 위로 끌면 밑면이 보입니다. 탭하거나 ‘실행’으로 재생하세요. 좌우 화살표로 앞뒤 발명을 전환합니다.',
   );
+  let waitShown = false;
+  function thinking(on) {
+    const el = $('#labWait');
+    if (on === waitShown) return;
+    waitShown = on;
+    el.hidden = !on;
+    if (on)
+      el.innerHTML =
+        '<img src="/media/placeholders/guga-thinking.webp" alt="' +
+        txt('咕嘎还在思考中…|Guga is still thinking…|グガはまだ考え中…|구가가 아직 생각 중이에요…') +
+        '" width="1600" height="900" decoding="async"><div class="thinkingCopy"><b>' +
+        txt('咕嘎还在思考中…|Guga is still thinking…|グガはまだ考え中…|구가가 아직 생각 중이에요…') +
+        '</b><span>' +
+        txt('正在把模型搬上工作台…|Bringing the model to the workbench…|モデルを作業台へ運んでいます…|모델을 작업대로 옮기는 중…') +
+        '</span><i class="thinkBar" aria-hidden="true"><i></i></i></div>';
+  }
   function state() {
-    loadedNote(
-      $('#labWait'),
-      loading && !ready,
-      '正在组装模型，三视图可先看|Preparing 3D. Three views available.|3D 読み込み中。三面図もあります|3D 로딩 중 · 삼면도 가능',
-    );
+    thinking(!!loading && !ready);
     power.innerHTML =
       icon('cube') + (loading ? '…' : ready ? txt('暂停 3D|Pause 3D|3D 停止|3D 끄기') : '3D');
     power.setAttribute('aria-pressed', ready);
@@ -121,7 +133,13 @@ export function createWorkshop(items, videos, openFilm, requested) {
     if (fail) fallback();
     if (retryLight) playStill();
   }
-  function start() {
+  function prefetch() {
+    if (!view?.preload || !visible || !navigator.onLine) return;
+    const n = items.length;
+    if (n < 2) return;
+    view.preload([items[(index + 1) % n], items[(index - 1 + n) % n]]);
+  }
+  function start(dir = 1) {
     stopStill();
     if (loading) return loading;
     if (ready) return Promise.resolve(view);
@@ -145,11 +163,12 @@ export function createWorkshop(items, videos, openFilm, requested) {
               failed3D = false;
               ready = true;
               state();
+              prefetch();
             }
           },
         });
         view.setVisible(visible);
-        const ok = await view.select(item());
+        const ok = await view.select(item(), dir);
         if (!ok || current !== revision) return;
         view.setAuto(spinning);
         if (pending) {
@@ -228,17 +247,27 @@ export function createWorkshop(items, videos, openFilm, requested) {
         'views',
       );
   }
-  function change(n, init = false) {
+  function change(n, init = false, dir = 0) {
     stopStill();
     if ($('#reader').dataset.view === 'views') close(false);
+    const oldIndex = index;
     index = (n + items.length) % items.length;
+    if (!dir) dir = index === oldIndex ? 1 : index > oldIndex ? 1 : -1;
     const i = item();
     if (visible || !init || location.hash === '#inventions') poster.src = i.scene;
     poster.alt = nameOf(i);
     showInfo();
     if (!init) {
-      arrive($('#info'));
-      arrive(poster);
+      if (!motion.matches) {
+        const from = 'translateX(' + (dir > 0 ? 46 : -46) + 'px)';
+        const anim = [
+          { opacity: 0.1, transform: from },
+          { opacity: 1, transform: 'none' },
+        ];
+        const opts = { duration: 250, easing: 'cubic-bezier(.22,1,.36,1)' };
+        info.animate(anim, opts);
+        poster.animate(anim, opts);
+      }
     }
     $$('[data-pick]').forEach((b) => {
       if (b.dataset.pick === i.id) {
@@ -250,7 +279,7 @@ export function createWorkshop(items, videos, openFilm, requested) {
     loading = null;
     ready = playing = pending = false;
     state();
-    if (view || (visible && !paused && !failed3D && !low && navigator.onLine)) start();
+    if (view || (visible && !paused && !failed3D && !low && navigator.onLine)) start(dir);
   }
   function go(id) {
     const n = items.findIndex((i) => i.id === id);
@@ -283,7 +312,30 @@ export function createWorkshop(items, videos, openFilm, requested) {
         $('#bench').scrollIntoView({ block: 'start' });
     }
   };
-  const move = (d) => change(index + d);
+  const move = (d) => change(index + d, false, d);
+  /* 旧版手感：在白色档案卡上左右滑动（>56px 且以横向为主）切换上一件/下一件。 */
+  let swipe = null;
+  info.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button !== 0 || e.target.closest('button,a,input,select,textarea')) {
+        swipe = null;
+        return;
+      }
+      swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    },
+    { passive: true },
+  );
+  const endSwipe = (e) => {
+    if (!swipe || swipe.id !== e.pointerId) return;
+    const dx = e.clientX - swipe.x,
+      dy = e.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    move(dx < 0 ? 1 : -1);
+  };
+  window.addEventListener('pointerup', endSwipe, { passive: true });
+  window.addEventListener('pointercancel', () => (swipe = null), { passive: true });
   $('#prev').onclick = () => move(-1);
   $('#next').onclick = () => move(1);
   document.addEventListener('keydown', (e) => {

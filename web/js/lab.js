@@ -49,11 +49,15 @@ export function createLab(
     height: '100%',
     display: 'block',
     cursor: 'grab',
-    touchAction: 'pan-y',
+    touchAction: 'none',
     userSelect: 'none',
   });
   host.appendChild(canvas);
   const lights = makeRoom(scene, low);
+  /* 从底部观看时藏起工作台，并用一盏底部补光把道具底面照亮。 */
+  const underLight = new T.DirectionalLight(0xfff5e6, 0);
+  underLight.position.set(0.4, -1, 0.9);
+  scene.add(underLight);
   let current = null,
     token = 0,
     raf = 0,
@@ -70,6 +74,11 @@ export function createLab(
     pitchTarget = 0,
     size = 1,
     moving = false;
+  const cache = new Map(),
+    pending = new Map();
+  let slide = null;
+  const SLIDE_TIME = 0.26,
+    SLIDE_TRAVEL = 2.65;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   function release(item) {
     if (!item) return;
@@ -134,22 +143,42 @@ export function createLab(
     lights.sky.intensity = 1.52 * (1 - dim);
     lights.key.intensity = 2.18 * (1 - dim);
     lights.rim.intensity = 1.88 * (1 - dim);
+    /* 镜头钻到桌面以下时，隐藏工作台与投影，露出道具底部。 */
+    const under = camera.position.y < 0.18;
+    if (lights.room) lights.room.visible = !under;
+    c.shadow.visible = !under;
+    underLight.intensity = under ? 1.45 : 0;
     renderer.render(scene, camera);
   }
   function update(now) {
     raf = 0;
     if (!shown || destroyed || document.hidden || !current) return;
-    if (low && previous && now - previous < 32 && (auto || demo || moving)) {
+    if (low && previous && now - previous < 32 && (auto || demo || moving || slide)) {
       frame();
       return;
     }
     const dt = previous ? Math.min(0.085, Math.max(0, (now - previous) * 0.001)) : 0.016;
     previous = now;
+    const sliding = !!slide;
+    if (slide) {
+      slide.t += dt;
+      const p = Math.min(1, slide.t / SLIDE_TIME);
+      const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      slide.old.root.position.x = -slide.dir * SLIDE_TRAVEL * ease;
+      if (current) current.root.position.x = slide.dir * SLIDE_TRAVEL * (1 - ease);
+      if (p >= 1) {
+        scene.remove(slide.old.root);
+        slide.old.root.position.x = 0;
+        slide.old.root.visible = false;
+        slide = null;
+        if (current) current.root.position.x = 0;
+      }
+    }
     if (auto && !drag && !demo && Math.abs(delta(target, yaw)) < 0.075) target += dt * 0.34;
     const k = reduce.matches && !drag && !auto ? 1 : 1 - Math.exp(-dt * (drag ? 29 : 12));
     yaw += delta(target, yaw) * k;
     pitch += (pitchTarget - pitch) * k;
-    moving = Math.abs(delta(target, yaw)) + Math.abs(pitchTarget - pitch) > 0.00045;
+    moving = sliding || Math.abs(delta(target, yaw)) + Math.abs(pitchTarget - pitch) > 0.00045;
     if (!moving) {
       yaw = target;
       pitch = pitchTarget;
@@ -169,24 +198,12 @@ export function createLab(
     if (moving || demo || (auto && !drag)) frame();
     else previous = 0;
   }
-  async function select(item) {
-    const request = ++token;
-    if (destroyed) return false;
-    mark(false);
-    elapsed = 0;
-    if (current?.item.id === item.id) {
-      reset();
-      draw(0);
-      onReady(item.id);
-      return true;
-    }
-    let gltf;
-    try {
-      gltf = await loadGLB(item.model + '?v=19');
-      if (destroyed || request !== token) {
-        disposeTree(gltf.scene);
-        return false;
-      }
+  /* 道具模型解码一次后驻留缓存；选中/预取都走同一个 loadRig。 */
+  function loadRig(item) {
+    if (cache.has(item.id)) return Promise.resolve(cache.get(item.id));
+    if (pending.has(item.id)) return pending.get(item.id);
+    const job = (async () => {
+      const gltf = await loadGLB(item.model + '?v=20');
       const model = gltf.scene,
         id = Number(item.id);
       const root = new T.Group(),
@@ -222,27 +239,76 @@ export function createLab(
         }
       const mech = mechanisms(model, id),
         effects = attachEffects(offset, id, low);
-      release(current);
-      current = { id, item, root, motion, dims, shadow, crumbs, effects, ...mech };
-      scene.add(root);
-      yaw = target = rest(id);
-      pitch = pitchTarget = 0;
-      previous = 0;
-      drag = null;
-      resize();
+      const rig = { id, item, root, motion, dims, shadow, crumbs, effects, ...mech };
+      if (destroyed) release(rig);
+      else cache.set(item.id, rig);
+      return rig;
+    })();
+    pending.set(item.id, job);
+    job
+      .catch(() => {})
+      .finally(() => pending.delete(item.id))
+      .catch(() => {});
+    return job;
+  }
+  function preload(items) {
+    if (destroyed || !Array.isArray(items)) return;
+    for (const item of items) {
+      if (!item || cache.has(item.id) || current?.item?.id === item.id) continue;
+      loadRig(item).catch(() => {});
+    }
+  }
+  async function select(item, dir = 1) {
+    const request = ++token;
+    if (destroyed) return false;
+    mark(false);
+    elapsed = 0;
+    if (current?.item.id === item.id) {
+      reset();
       draw(0);
       onReady(item.id);
       return true;
+    }
+    let rig;
+    try {
+      rig = await loadRig(item);
     } catch (e) {
-      if (request === token && !destroyed) {
-        if (current?.item === item) {
-          release(current);
-          current = null;
-        } else if (gltf) disposeTree(gltf.scene);
-        onError(e);
-      }
+      if (request === token && !destroyed) onError(e);
       return false;
     }
+    if (destroyed || request !== token) return false;
+    const old = current;
+    /* 连续快速切换时先收好上一段滑动，避免旧道具留在场景里。 */
+    if (slide) {
+      scene.remove(slide.old.root);
+      slide.old.root.position.x = 0;
+      slide.old.root.visible = false;
+      slide = null;
+    }
+    rig.root.position.set(0, 0.023, 0);
+    rig.root.visible = true;
+    scene.add(rig.root);
+    current = rig;
+    yaw = target = rest(rig.id);
+    pitch = pitchTarget = 0;
+    previous = 0;
+    drag = null;
+    moving = true;
+    if (old) {
+      const d = dir >= 0 ? 1 : -1;
+      slide = { old, dir: d, t: 0, dur: SLIDE_TIME };
+      rig.root.position.x = d * SLIDE_TRAVEL;
+      old.root.position.x = 0;
+      old.root.visible = true;
+      scene.add(old.root);
+    } else {
+      rig.root.position.x = 0;
+    }
+    resize();
+    draw(0);
+    onReady(item.id);
+    frame();
+    return true;
   }
   function play() {
     if (!current || destroyed) return false;
@@ -279,7 +345,8 @@ export function createLab(
     drag.dist = Math.max(drag.dist, Math.abs(dx) + Math.abs(dy));
     if (drag.dist < 5) return;
     target = drag.yaw + (dx * TAU) / Math.max(280, host.clientWidth);
-    pitchTarget = clamp(drag.pitch + dy * 0.008, -0.74, 0.71);
+    /* 可以一直拖到桌面以下，看到道具底部；向上也能俯视。 */
+    pitchTarget = clamp(drag.pitch + dy * 0.008, -2.3, 1.05);
     frame();
   }
   function end(e) {
@@ -320,6 +387,7 @@ export function createLab(
   resize();
   return {
     select,
+    preload,
     play,
     reset,
     setAuto(v) {
@@ -338,8 +406,10 @@ export function createLab(
       cancelAnimationFrame(raf);
       ro?.disconnect();
       events.forEach(([node, event, fn]) => node.removeEventListener(event, fn));
-      release(current);
+      for (const rig of cache.values()) release(rig);
+      cache.clear();
       current = null;
+      slide = null;
       lights.key.shadow.dispose();
       disposeTree(scene);
       renderer.dispose();

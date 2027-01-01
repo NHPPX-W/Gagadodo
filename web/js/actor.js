@@ -94,14 +94,38 @@ export function createActor(host, low, onError) {
     prev = now;
     if (busy) slow = Math.max(0, Math.min(24, slow + (dt > 0.045 ? 1 : -0.4)));
     age += dt;
-    if (!motion.matches && !busy && age > idleAt && Math.abs(wantX) + Math.abs(wantY) < 0.08) {
-      const seq =
-        person === 'wu'
-          ? ['Relax', 'Survey', 'Relax', 'Nod', 'Survey']
-          : ['Peek', 'Waddle', 'Hop', 'Peek', 'Cheer', 'Waddle'];
-      const name = seq[cycle++ % seq.length];
-      act(name);
-      idleAt = age + clips[name].getClip().duration + 2.9 + Math.random() * 2.7;
+    /* 只有咕嘎会自己表演：动作在 12 个现有片段和旧版动作中轮换；
+       吴锦源保持 Idle，不再自动加动作。 */
+    if (
+      person === 'guga' &&
+      !motion.matches &&
+      !busy &&
+      age > idleAt &&
+      Math.abs(wantX) + Math.abs(wantY) < 0.08
+    ) {
+      const seq = [
+        'Peek',
+        'Waddle',
+        'Flap',
+        'Hop',
+        'ThumbsUp',
+        'March',
+        'WaveL',
+        'Cheer',
+        'Dance',
+        'Jump',
+        'Shake',
+        'Strut',
+        'Crouch',
+        'Peck',
+        'Fly',
+        'Look',
+      ].filter((n) => clips[n]);
+      if (seq.length) {
+        const name = seq[cycle++ % seq.length];
+        act(name);
+        idleAt = age + clips[name].getClip().duration + 2.6 + Math.random() * 2.4;
+      }
     }
     // Keep idle's clock alive. Each gesture blends into it even when interrupted.
     let total = 0,
@@ -225,7 +249,7 @@ export function createActor(host, low, onError) {
   function prepare(who) {
     if (cache.has(who)) return cache.get(who);
     const job = (async () => {
-      const gltf = await loadGLB('/models/' + who + '.glb?v=19');
+      const gltf = await loadGLB('/models/' + who + '.glb?v=20');
       if (gone) {
         disposeTree(gltf.scene);
         throw new Error('actor disposed');

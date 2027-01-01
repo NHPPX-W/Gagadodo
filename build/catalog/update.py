@@ -74,7 +74,8 @@ def check_video(v, seen, web):
     require(header[:4] == b"RIFF" and header[8:15] == b"WEBPVP8", f"{key} 缺少可用封面 {img}")
     for typ, prop in (("prompts", "hasPrompt"), ("stories", "hasStory")):
         if v[prop]:
-            require(bvid and (web / "content" / typ / (bvid + ".txt")).is_file(), f"{key} 缺少 {typ} 文件")
+            ref = bvid or key
+            require((web / "content" / typ / (ref + ".txt")).is_file(), f"{key} 缺少 {typ} 文件")
 
 
 def new_video(item, web):

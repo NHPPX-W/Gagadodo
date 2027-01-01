@@ -1,5 +1,5 @@
 import { $, $$, txt, icon, email, copy, lang, arrive, notice } from './core.js';
-import { people } from './person.v19.js';
+import { people } from './person.v20.js';
 const caseId = 'BV19Wan6FENo';
 const labels = [...people.wu.topics.map((t) => t[1]), '简历|Résumé|履歴書|이력서'];
 const projects = [

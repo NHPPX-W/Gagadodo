@@ -15,9 +15,9 @@
 <link rel="icon" type="image/jpeg" href="/media/account.jpg"><link rel="apple-touch-icon" href="/media/account.jpg">
 <link rel="preload" as="image" href="/media/characters/wu-hero.webp" fetchpriority="high">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"嘎嘎多多官方网站","alternateName":["嘎嘎多多","Gagadodo"],"url":"https://gagadodo.com/","description":"咕嘎的动画小剧场、系列短片和互动发明。"}</script>
-<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("gagadodo-theme"))||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day")}catch{}</script>
-<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/v19.css?v=19">
-<script type="module" src="/js/start.v19.js"></script>
+<script>try{const s=sessionStorage.getItem("gagadodo-theme");const h=new Date().getHours();document.documentElement.dataset.theme=(s==="day"||s==="night")?s:((h>=6&&h<18)?"day":"night")}catch{document.documentElement.dataset.theme="day"}</script>
+<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/v19.css?v=19"><link rel="stylesheet" href="/v20.css?v=20">
+<script type="module" src="/js/start.v20.js"></script>
 </head>
 <body>
 <a href="#about" class="skip" data-t="skip">跳到正文</a>
@@ -56,7 +56,8 @@
 <div id="topics"></div><div id="gadgets"></div><div id="spark" aria-hidden="true"></div>
 <div id="loadNote" role="status" hidden></div>
 <div class="speech" id="speech" role="status" hidden></div>
-<div class="modelTools"><button id="power"><i data-icon="rotate"></i><span data-t="enable">开启 3D</span></button><b></b><button id="zoom" data-label="zoom" data-icon="zoom"></button><button id="angles" data-label="views" data-icon="views"></button><button id="reset" data-label="reset" data-icon="reset"></button></div>
+<div class="modelTools"><button id="power"><i data-icon="rotate"></i><span data-t="enable">开启 3D</span></button><b></b><button id="actionsToggle" hidden aria-expanded="false" aria-controls="actionPanel" data-label="actions"><i data-icon="clapper"></i><span data-t="actions">动作</span></button><button id="zoom" data-label="zoom" data-icon="zoom"></button><button id="angles" data-label="views" data-icon="views"></button><button id="reset" data-label="reset" data-icon="reset"></button></div>
+<div id="actionPanel" hidden><div class="actionHead"><b data-t="actionsTitle">咕嘎动作台</b><span id="actionNow"></span><button type="button" id="actionClose" class="round" data-icon="close" data-label="close"></button></div><div id="actionList"></div></div>
 </div>
 <section id="focusCard" aria-labelledby="focusTitle" inert aria-hidden="true">
 <div id="focusNav"></div><div id="focusBody"></div>
@@ -75,12 +76,16 @@
 <div class="sectionTop"><div><span class="kicker">GUGA LAB</span><div class="heading"><h2 data-t="workshop">发明档案馆</h2><span id="invCount" class="count"></span></div></div>
 <div class="actions row"><label class="search"><i data-icon="search"></i><input id="inventSearch" type="search" placeholder="搜索发明" aria-label="搜索发明" maxlength="60"></label><button id="index" class="smallbtn"><i data-icon="grid"></i><span data-t="index">图鉴</span></button></div></div>
 <div id="labHint"></div><div id="labFailure" hidden></div><div class="bench" id="bench">
+<div class="labStage">
 <div class="viewport">
 <div id="labWait" role="status" hidden></div><img id="studio" alt=""><div id="labCanvas"></div>
 <div id="feedbackFX" aria-hidden="true" hidden><div class="rays"></div><i></i><i></i><i></i><i></i></div>
-<div id="readout" role="status" hidden><span></span><b></b></div>
+</div>
+<div class="labBar">
+<div class="labStatus"><div id="readout" role="status" hidden><span></span><b></b></div></div>
 <div class="labTools"><button id="labPower" class="smallbtn"><i data-icon="cube"></i><span>3D</span></button><button id="auto" class="round" data-icon="rotate" data-label="spin" aria-pressed="false"></button><button id="home" class="round" data-icon="reset" data-label="reset"></button></div>
-<button id="try" class="btn yellow" disabled><i data-icon="play"></i><span data-t="try">试机</span></button>
+<button id="try" class="btn primary" disabled><i data-icon="play"></i><span data-t="try">试机</span></button>
+</div>
 </div>
 <aside id="info"></aside></div>
 <div class="rail"><button class="round" id="prev" data-icon="left" data-label="prev"></button><div id="film"></div><button class="round" id="next" data-icon="right" data-label="next"></button></div>

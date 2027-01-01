@@ -219,5 +219,5 @@ export function makeRoom(scene, low) {
     practical.position.set(1.265, 0.866, z);
     scene.add(practical);
   }
-  return { sky, key, rim };
+  return { sky, key, rim, room };
 }

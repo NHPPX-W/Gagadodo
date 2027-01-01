@@ -120,13 +120,18 @@ export function createLibrary(videos, items, openLab, notes = {}) {
     reverse = false,
     filtered = [],
     viewId = '';
-  /* One page of works fills the remaining height of the one-screen panel.
-     The count adapts to the real grid row height (titles can wrap). */
+  /* 桌面：每个板块一屏，作品固定两排。列数按可用高度挑选（尽量保留大卡片），
+     让两排刚好完整显示；每页条数 = 列数 × 2。 */
   const wide = matchMedia('(min-width: 941px)');
   let pageSize = 12,
-    refitting = false;
+    refitting = false,
+    columns = 0;
   function fitPage() {
     if (!wide.matches) {
+      if (columns) {
+        columns = 0;
+        list.style.removeProperty('grid-template-columns');
+      }
       if (pageSize !== 12) {
         pageSize = 12;
         return true;
@@ -136,29 +141,50 @@ export function createLibrary(videos, items, openLab, notes = {}) {
     const cards = list.querySelectorAll('.card');
     if (!cards.length) return false;
     const cs = getComputedStyle(list);
-    const cols = Math.max(1, cs.gridTemplateColumns.split(' ').filter(Boolean).length);
-    if (list.scrollHeight > list.clientHeight + 1 && pageSize > 1) {
-      pageSize = Math.max(1, pageSize - cols);
-      return true;
-    }
-    const gap = parseFloat(cs.rowGap) || 0;
-    let tallest = 0;
-    cards.forEach((c) => (tallest = Math.max(tallest, c.getBoundingClientRect().height)));
+    const colGap = parseFloat(cs.columnGap) || 0,
+      rowGap = parseFloat(cs.rowGap) || 0;
+    const cover = cards[0].querySelector('.cover');
+    let textH = 0;
+    cards.forEach((c) => {
+      const h = c.getBoundingClientRect().height - (cover?.getBoundingClientRect().height || 0);
+      textH = Math.max(textH, h);
+    });
+    const width = list.clientWidth;
     const avail = list.clientHeight;
-    if (!tallest || !avail) return false;
-    const rows = Math.max(1, Math.floor((avail + gap + 0.5) / (tallest + gap)));
-    const next = Math.max(1, Math.min(12, cols * rows));
-    if (next !== pageSize) {
-      pageSize = next;
-      return true;
+    if (!textH || !avail || !width) return false;
+    let fit = 0;
+    for (let c = 4; c <= 7; c++) {
+      const colW = (width - colGap * (c - 1)) / c;
+      if (colW < 78) break;
+      const cardH = (colW * 9) / 16 + textH;
+      if (cardH * 2 + rowGap <= avail + 0.5) {
+        fit = c;
+        break;
+      }
     }
-    return false;
+    if (!fit) fit = 7;
+    /* 若估算仍溢出（长标题等），继续加列直到两排装下。 */
+    if (columns && fit < columns) fit = columns;
+    if (columns === fit && pageSize === fit * 2 && list.scrollHeight > list.clientHeight + 1 && fit < 7)
+      fit++;
+    let changed = false;
+    if (columns !== fit) {
+      columns = fit;
+      list.style.gridTemplateColumns = 'repeat(' + fit + ', minmax(0, 1fr))';
+      changed = true;
+    }
+    if (pageSize !== fit * 2) {
+      pageSize = fit * 2;
+      changed = true;
+    }
+    return changed;
   }
   query.placeholder = txt('搜索片名、集数|Search titles or episodes|作品名や話数で検索|제목, 회차 검색');
   query.setAttribute('aria-label', query.placeholder);
   sort.innerHTML = Object.entries(sortNames)
     .map(([k, v]) => '<option value="' + k + '">' + txt(v) + '</option>')
     .join('');
+  sort.value = 'views';
   sort.setAttribute('aria-label', txt('排序|Sort by|並び替え|정렬'));
   filter.innerHTML = Array.from(
     options,
@@ -234,6 +260,8 @@ export function createLibrary(videos, items, openLab, notes = {}) {
           (link(v).length ? '<small>' + txt('可试机|3D lab|体験|체험') + '</small>' : '') +
           '</a><h3><button data-video="' +
           v.id +
+          '" title="' +
+          esc(title(v)) +
           '">' +
           esc(title(v)) +
           '</button></h3>' +
@@ -242,11 +270,12 @@ export function createLibrary(videos, items, openLab, notes = {}) {
           esc(category(v)) +
           ' · ' +
           esc(v.date?.replaceAll('-', '.') || '') +
-          '</span><button data-video="' +
+          '</span><button class="archiveBtn" data-video="' +
           v.id +
           '">' +
           details +
-          ' ↗</button></div></article>'
+          icon('out', 13) +
+          '</button></div></article>'
         );
       })
       .join('');
@@ -313,7 +342,7 @@ export function createLibrary(videos, items, openLab, notes = {}) {
     if ($('#watch')) close(false);
     mode = k;
     page = 1;
-    sort.value = k === 'featured' ? 'views' : 'date';
+    sort.value = k === 'featured' || k === 'all' ? 'views' : 'date';
     reverse = false;
     query.value = '';
     update();
@@ -440,7 +469,10 @@ export function createLibrary(videos, items, openLab, notes = {}) {
           if (!d.open || d.dataset.fetched) return;
           const pre = d.querySelector('pre');
           try {
-            const source = await get('/content/' + d.dataset.file + '/' + v.bvid + '.txt', false);
+            const source = await get(
+              '/content/' + d.dataset.file + '/' + (v.bvid || v.id) + '.txt',
+              false,
+            );
             // Escape the original first. Only plain headings and emphasis are styled.
             pre.innerHTML = esc(source)
               .replace(/^#{1,4} +(.+)$/gm, '<strong class="scriptTitle">$1</strong>')
@@ -536,13 +568,23 @@ export function createLibrary(videos, items, openLab, notes = {}) {
     refitTimer = setTimeout(() => {
       if (!wide.matches && !lastWide) return;
       lastWide = wide.matches;
+      if (wide.matches) {
+        columns = 0;
+        pageSize = 12;
+        list.style.removeProperty('grid-template-columns');
+      }
       update(true);
     }, 200);
   };
   addEventListener('resize', scheduleRefit);
   wide.addEventListener?.('change', scheduleRefit);
   document.fonts?.ready.then(() => {
-    if (wide.matches) update(true);
+    if (wide.matches) {
+      columns = 0;
+      pageSize = 12;
+      list.style.removeProperty('grid-template-columns');
+      update(true);
+    }
   });
   update();
   const selected = new URLSearchParams(location.search).get('film');
