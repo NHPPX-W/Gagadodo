@@ -1,6 +1,6 @@
 // A small public shell survives slow or offline session restores.
 // Private pages, documents, remote URLs, videos, models and audio are never put in Cache Storage.
-const VERSION = 'v21-workbench',
+const VERSION = 'v22-c6f210c8',
   CACHE = 'gagadodo-shell-' + VERSION;
 const paths = [
   '/',
@@ -9,24 +9,28 @@ const paths = [
   '/v19.css',
   '/v20.css',
   '/v21.css',
-  '/js/ambience.v21.js',
-  '/js/profile.v21.js',
-  '/js/start.v21.js',
+  '/v22.css',
+  '/js/ambience.v22.js',
+  '/js/profile.v22.js',
+  '/js/start.v22.js',
   '/js/core.js',
-  '/js/archive.v21.js',
-  '/js/workshop.v21.js',
+  '/js/archive.v22.js',
+  '/js/workshop.v22.js',
   '/js/audio.js',
-  '/js/person.v21.js',
+  '/js/person.v22.js',
+  '/js/board.v22.js',
   '/js/signals.js',
   '/media/account.jpg',
   '/media/characters/wu-hero.webp',
   '/media/characters/guga-icon.webp',
+  '/media/characters/guga-wall.webp',
   '/media/characters/creator.webp',
   '/media/placeholders/guga-thinking.webp',
   '/media/space.woff2',
   '/data/videos.json',
   '/data/inventions.json',
   '/data/film-notes.json',
+  '/data/messages.json',
 ];
 self.addEventListener('install', (e) =>
   e.waitUntil(
@@ -64,7 +68,7 @@ self.addEventListener('fetch', (event) => {
     p = u.pathname;
   if (req.method !== 'GET' || u.origin !== location.origin || req.headers.has('range')) return;
   const nav = req.mode === 'navigate' && p === '/';
-  const data = /^\/data\/(videos|inventions|lab-i18n|titles|film-notes)\.json$/.test(p);
+  const data = /^\/data\/(videos|inventions|lab-i18n|titles|film-notes|messages)\.json$/.test(p);
   if (
     !nav &&
     !(p !== '/' && paths.includes(p)) &&

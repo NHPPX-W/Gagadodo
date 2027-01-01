@@ -50,7 +50,8 @@ export const people = {
     title: '咕嘎|Guga|グガ|구가',
     sub: 'Guga|30 cm|30 cm|30 cm',
     badge: '嘎嘎多多小剧场|Gagadodo shorts|Gagadodo 劇場|Gagadodo 극장',
-    role: '只会说「咕」「嘎」的小发明家|A little inventor with two sounds|「咕」と「嘎」だけの発明家|「咕」「嘎」로 말하는 발명가',
+    role:
+      '会说普通话的小发明家|A little inventor with Mandarin words and Guga sounds|中国語でおしゃべりする小さな発明家|중국어로 속마음을 말하는 꼬마 발명가',
     intro:
       '咕嘎只有 30 厘米高，脑子里却能装下一整间实验室。每当 Doro 遇到麻烦，咕嘎就会捣鼓出一台新机器。至于机器能不能帮上忙，得看到最后才知道。|Guga stands just 30 cm tall. Whenever Doro runs into trouble, Guga builds a machine to help. Whether it works is usually the last thing you find out.|身長 30 cm のグガは発明が大好き。Doro が困るたびに新しい機械を作ります。本当に役に立つかは、最後のお楽しみ。|키 30cm의 구가는 도로가 곤란할 때마다 새 기계를 만들어요. 도움이 될지는 마지막 장면까지 지켜봐야 알 수 있어요.',
     stats: [
@@ -66,7 +67,7 @@ export const people = {
         '角色档案|Profile|プロフィール|프로필',
         'Show',
         '30 cm',
-        '咕嘎握不稳大螺丝刀，却擅长把 Doro 随口说的愿望画成图纸。点点帽子、肚子和脚，听听它用哪两个音节打招呼。|A full-size screwdriver is a handful for Guga, but turning Doro’s wishes into blueprints is easy. Tap the hat, tummy or feet to hear a greeting.|大きなドライバーは苦手でも、設計図は得意。帽子、お腹、足をタップしてあいさつを聞いてみよう。|큰 드라이버는 버겁지만 설계는 잘해요. 모자나 배, 발을 눌러 인사를 들어 보세요.',
+        '咕嘎握不稳大螺丝刀，却擅长把 Doro 随口说的愿望画成图纸。点点帽子、肚子和脚，或者摸摸头，听听它的咕嘎回应。|A full-size screwdriver is a handful for Guga, but turning Doro’s wishes into blueprints is easy. Tap the hat, tummy or feet, or pet the head to hear a Guga reply.|大きなドライバーは苦手でも、設計図は得意。帽子、お腹、足をタップしたり、頭をなでたりして、グガの返事を聞いてみよう。|큰 드라이버는 버겁지만 설계는 잘해요. 모자나 배, 발을 누르거나 머리를 쓰다듬어 구가의 대답을 들어 보세요.',
       ],
       [
         'bulb',
@@ -94,7 +95,7 @@ export function identity(key) {
     '</div><small>' +
     (g
       ? txt(
-          '点选角色周围的标签，听咕嘎打招呼|Choose a label to hear Guga|ラベルを押すとグガの声が聞こえます|버튼을 눌러 인사를 들어보세요',
+          '文字说普通话，声音仍是咕嘎音。点标签、轻点咕嘎，也可以摸摸头。|Mandarin words, Guga’s own voice. Tap a label, tap Guga, or pet its head.|文字は中国語、声はグガのまま。ラベルやグガをタップするか、頭をなでてみよう。|글은 중국어, 소리는 그대로 구가의 목소리. 라벨을 누르거나 구가를 탭하거나 머리를 쓰다듬어 보세요.',
         )
       : txt('账号数据截至 2026.12.26|Account data as of Dec 26, 2026|2026.12.26 時点|2026.12.26 기준')) +
     '</small>';

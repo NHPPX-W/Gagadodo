@@ -78,11 +78,13 @@ export function createWorkshop(items, videos, openFilm, requested) {
     demo.setAttribute('aria-pressed', playing);
     demo.innerHTML =
       (playing ? 'Ⅱ' : icon('play')) +
+      '<span class="tryLabel">' +
       (playing
         ? txt('停止|Stop|停止|멈추기')
         : loading && pending
           ? txt('载入中…|Loading…|読込中…|로딩 중…')
-          : esc(demoText()));
+          : esc(demoText())) +
+      '</span>';
     auto.setAttribute('aria-pressed', spinning);
     screen.classList.toggle('isReady', ready);
   }
@@ -157,7 +159,7 @@ export function createWorkshop(items, videos, openFilm, requested) {
     const current = ++revision;
     loading = (async () => {
       try {
-        const { createLab } = await import('./lab.js?v=21');
+        const { createLab } = await import('./lab.js?v=22');
         if (current !== revision) return;
         view ??= createLab($('#labCanvas'), {
           low,
@@ -253,7 +255,8 @@ export function createWorkshop(items, videos, openFilm, requested) {
         'views',
       );
     const quote = lang === 'zh' ? i.quote : i.quoteEn;
-    $('#labStory').innerHTML = quote
+    const dock = $('#gugaDock');
+    dock.innerHTML = quote
       ? '<div class="gugaSpeak"><span class="gugaMark" aria-hidden="true"><img src="/media/characters/guga-icon.webp" alt=""></span><div class="gugaWords"><small>' +
         txt('咕嘎说|Guga says|グガのひとこと|구가의 한마디') +
         '</small><blockquote>“' +
@@ -268,6 +271,7 @@ export function createWorkshop(items, videos, openFilm, requested) {
           : '') +
         '</div>'
       : '';
+    dock.hidden = !quote;
   }
   function change(n, init = false, dir = 0) {
     stopStill();
@@ -296,6 +300,8 @@ export function createWorkshop(items, videos, openFilm, requested) {
         b.setAttribute('aria-current', 'true');
       } else b.removeAttribute('aria-current');
     });
+    $('#prev').disabled = index === 0;
+    $('#next').disabled = index === items.length - 1;
     cues.reset();
     revision++;
     loading = null;
@@ -336,6 +342,8 @@ export function createWorkshop(items, videos, openFilm, requested) {
     }
   };
   const move = (d) => change(index + d, false, d);
+  $('#prev').onclick = () => move(-1);
+  $('#next').onclick = () => move(1);
   /* 旧版手感：在白色档案卡上左右滑动（>56px 且以横向为主）切换上一件/下一件。 */
   let swipe = null;
   info.addEventListener(

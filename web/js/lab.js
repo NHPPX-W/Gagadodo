@@ -13,8 +13,15 @@ const CAM_AZ = Math.atan2(-0.737, 3.19);
 const CAM_H = Math.hypot(0.737, 3.19);
 const CAM_R = Math.hypot(CAM_H, 1.23);
 const CAM_E0 = Math.atan2(1.23, CAM_H);
-const CAM_AXIS = new T.Vector3(Math.cos(CAM_AZ), 0, -Math.sin(CAM_AZ));
 const CAM_UP = new T.Vector3(0, 1, 0);
+const CAM_BASE = new T.Vector3(
+  Math.sin(CAM_AZ) * Math.cos(CAM_E0) * CAM_R,
+  Math.sin(CAM_E0) * CAM_R,
+  Math.cos(CAM_AZ) * Math.cos(CAM_E0) * CAM_R,
+);
+const CAM_BASE_Q = new T.Quaternion().setFromRotationMatrix(
+  new T.Matrix4().lookAt(CAM_BASE, new T.Vector3(), CAM_UP),
+);
 const rest = (id) =>
   id === 1 ? 0.03 : id === 3 ? -0.16 : id === 9 ? -1.1 : id === 16 ? -0.69 : id === 18 ? -0.46 : -0.5;
 
@@ -78,13 +85,16 @@ export function createLab(
     drag = null,
     yaw = 0,
     target = 0,
-    pitch = 0,
-    pitchTarget = 0,
+    orbit = new T.Quaternion(),
+    orbitTarget = new T.Quaternion(),
     size = 1,
     moving = false;
   const cache = new Map(),
     pending = new Map(),
     warmed = new Set();
+  const orbitRight = new T.Vector3(1, 0, 0),
+    orbitStep = new T.Quaternion(),
+    orbitCam = new T.Quaternion();
   let slide = null;
   const SLIDE_TIME = 0.26,
     SLIDE_TRAVEL = 2.65;
@@ -115,15 +125,11 @@ export function createLab(
     size *= Math.min(1, (1.43 * camera.aspect) / (Math.max(dims.x, dims.z) * size));
     current.root.scale.setScalar(size);
     const center = 0.065 + 0.51 * dims.y * size;
-    const elevation = CAM_E0 + pitch;
-    const flat = Math.cos(elevation) * CAM_R;
-    camera.position.set(
-      Math.sin(CAM_AZ) * flat,
-      center + Math.sin(elevation) * CAM_R,
-      Math.cos(CAM_AZ) * flat,
-    );
-    camera.up.copy(CAM_UP).applyAxisAngle(CAM_AXIS, pitch);
-    camera.lookAt(0, center, 0);
+    /* 四元数轨道：垂直方向可以连续越过顶部和底部，不使用会被极点翻转的
+       lookAt/up 组合，也不把俯仰角限制在半个圆周内。 */
+    camera.position.copy(CAM_BASE).applyQuaternion(orbit);
+    camera.position.y += center;
+    camera.quaternion.copy(orbit).multiply(CAM_BASE_Q);
     camera.updateProjectionMatrix();
   }
   function resize() {
@@ -193,11 +199,11 @@ export function createLab(
     if (auto && !drag && !demo && Math.abs(delta(target, yaw)) < 0.075) target += dt * 0.34;
     const k = reduce.matches && !drag && !auto ? 1 : 1 - Math.exp(-dt * (drag ? 29 : 12));
     yaw += delta(target, yaw) * k;
-    pitch += (pitchTarget - pitch) * k;
-    moving = sliding || Math.abs(delta(target, yaw)) + Math.abs(pitchTarget - pitch) > 0.00045;
+    orbit.slerp(orbitTarget, k);
+    moving = sliding || Math.abs(delta(target, yaw)) + orbit.angleTo(orbitTarget) > 0.00045;
     if (!moving) {
       yaw = target;
-      pitch = pitchTarget;
+      orbit.copy(orbitTarget);
     }
     setLens();
     if (demo) elapsed += dt;
@@ -330,7 +336,8 @@ export function createLab(
     scene.add(rig.root);
     current = rig;
     yaw = target = rest(rig.id);
-    pitch = pitchTarget = 0;
+    orbit.identity();
+    orbitTarget.identity();
     previous = 0;
     drag = null;
     moving = true;
@@ -359,7 +366,7 @@ export function createLab(
     }
     elapsed = previous = 0;
     target = rest(current.id);
-    pitchTarget = 0;
+    orbitTarget.identity();
     mark(true);
     frame();
     return true;
@@ -367,15 +374,28 @@ export function createLab(
   function reset() {
     if (!current) return;
     target = rest(current.id);
-    pitchTarget = 0;
+    orbitTarget.identity();
     mark(false);
     elapsed = previous = 0;
     frame();
   }
+  /* 一次拖动事件即使跨越很大距离，也拆成小角度绕当前镜头的右轴旋转；
+     这样四元数不会在两个等价姿态之间抄近路，手感可以连续转满 360°。 */
+  function tilt(angle) {
+    let remain = angle;
+    while (Math.abs(remain) > 0.00001) {
+      const step = clamp(remain, -0.32, 0.32);
+      orbitCam.copy(orbitTarget).multiply(CAM_BASE_Q);
+      orbitRight.set(1, 0, 0).applyQuaternion(orbitCam);
+      orbitStep.setFromAxisAngle(orbitRight, step);
+      orbitTarget.premultiply(orbitStep);
+      remain -= step;
+    }
+  }
   function down(e) {
     if (!current || e.button !== 0 || drag) return;
     canvas.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: target, pitch: pitchTarget, dist: 0 };
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: target, dist: 0 };
     canvas.style.cursor = 'grabbing';
   }
   function move(e) {
@@ -385,8 +405,9 @@ export function createLab(
     drag.dist = Math.max(drag.dist, Math.abs(dx) + Math.abs(dy));
     if (drag.dist < 5) return;
     target = drag.yaw + (dx * TAU) / Math.max(280, host.clientWidth);
-    /* 垂直方向也是完整球面轨道：可以正对顶部，也可以正对底部。 */
-    pitchTarget = clamp(drag.pitch + dy * 0.008, -Math.PI, Math.PI);
+    /* 垂直方向是连续的完整球面轨道：可以正对顶部、正对底部，并继续绕行。 */
+    tilt(-dy * 0.008);
+    drag.y = e.clientY;
     frame();
   }
   function end(e) {

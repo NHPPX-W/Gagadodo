@@ -9,6 +9,8 @@
   Cache-Control: public, max-age=0, must-revalidate
 /v21.css
   Cache-Control: public, max-age=0, must-revalidate
+/v22.css
+  Cache-Control: public, max-age=0, must-revalidate
 /pages.css
   Cache-Control: public, max-age=0, must-revalidate
 /sw.js

@@ -1,5 +1,5 @@
 import { $, $$, txt, icon, email, copy, arrive } from './core.js';
-import { people } from './person.v21.js';
+import { people } from './person.v22.js';
 const caseId = 'BV19Wan6FENo';
 const labels = people.wu.topics.map((t) => t[1]);
 const projects = [

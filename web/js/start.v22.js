@@ -1,8 +1,9 @@
 import { setupPage, loadedNote } from './core.js';
-import { player, sky, burst, decor } from './ambience.v21.js';
-import { portfolio } from './profile.v21.js';
-import { people, identity } from './person.v21.js';
+import { player, sky, burst, decor } from './ambience.v22.js';
+import { portfolio } from './profile.v22.js';
+import { people, identity } from './person.v22.js';
 import { effects, say, stop } from './audio.js';
+import { mountWall } from './board.v22.js';
 import {
   $,
   $$,
@@ -64,6 +65,9 @@ const labels = {
   creator: '创作者|Creator|作者|제작자',
   wu: '吴锦源|Ryan Wu|Ryan Wu|Ryan Wu',
   drag: '点击互动，拖动旋转|Tap to interact, drag to rotate|タップで反応、ドラッグで回転|탭하여 대화, 드래그하여 회전',
+  pet: '抚摸|Pet|なでる|쓰다듬기',
+  petHint:
+    '点击互动；摸摸头会开心，连续点击会生气；拖动身体旋转|Tap to interact. Pet the head to make Guga happy, keep tapping to make Guga angry, drag the body to rotate.|タップで反応。頭をなでると喜び、連打すると怒り、体をドラッグで回転。|탭하여 반응하세요. 머리를 쓰다듬으면 기뻐하고, 계속 누르면 화내며, 몸을 드래그하면 회전합니다.',
   enable: '开启 3D|Enable 3D|3D を開く|3D 켜기',
   zoom: '近看|Close-up|拡大|확대',
   views: '三视图|Three views|三面図|삼면도',
@@ -80,6 +84,15 @@ const labels = {
   workshop: '发明档案馆|Invention lab|発明ラボ|발명 연구실',
   index: '图鉴|Catalog|図鑑|도감',
   try: '试机|Try it|試す|실행',
+  prev: '上一件发明|Previous invention|前の発明|이전 발명',
+  next: '下一件发明|Next invention|次の発明|다음 발명',
+  labIdle:
+    '点「试机」，看看这台发明怎么运转。|Press “Try it” to watch this invention work.|「試す」を押して、この発明の動きを見てみよう。|‘실행’을 눌러 이 발명이 어떻게 작동하는지 보세요.',
+  boardTitle: '发明留言板|Message wall|発明メッセージボード|발명 메시지 보드',
+  boardSub:
+    '把下一个发明写在这里，也许它真的会发生。|Write the next invention here — it might just come true.|次の発明をここに書いてみよう。本当に実現するかもしれない。|다음 발명을 여기에 적어 보세요. 정말 이루어질지도 몰라요.',
+  wallEmpty:
+    '这里还空着，等你来写第一条。|The wall is empty. Leave the first note.|まだ空いています。最初のひとことを残してみませんか。|아직 비어 있어요. 첫 메시지를 남겨 보세요.',
   top: '回到顶部|Back to top|上に戻る|맨 위로',
   close: '关闭|Close|閉じる|닫기',
   credits:
@@ -87,6 +100,7 @@ const labels = {
 };
 translate(labels);
 setLanguage();
+mountWall();
 try {
   if (sessionStorage.getItem('gagadodo-keep-panel')) history.scrollRestoration = 'manual';
 } catch {}
@@ -220,7 +234,39 @@ let hero = null,
   visible = true,
   speechTimer,
   drag = null,
-  heroReady = false;
+  heroReady = false,
+  swapVisual = false,
+  gugaMood = 'calm',
+  moodTimer = 0,
+  clickTrail = [];
+const gugaTalk = {
+  head: [
+    '你点到我的帽檐啦！灯泡会跟着心情变色哦。|You tapped my brim! My bulb changes colour with my mood.|帽子にタッチ！電球は気分で色が変わるよ。|모자 챙을 눌렀네요! 전구는 기분에 따라 색이 바뀌어요.',
+    '咕嘎的灯泡今天很有精神，像一颗小小发明星。|Guga’s bulb is in fine form today — a little invention star.|グガの電球は今日も元気。小さな発明の星みたい。|구가의 전구는 오늘도 씩씩해요. 작은 발명 별 같아요.',
+    '别光看灯泡，咕嘎的脑袋里还装着好多怪点子呢。|Don’t just look at the bulb — there are plenty of odd ideas in here too.|電球だけじゃなく、頭の中にも変なアイデアがたくさん。|전구만 보지 마세요. 머릿속에도 별난 아이디어가 가득해요.',
+  ],
+  body: [
+    '肚子别戳，灵感会跑掉的！|Not the tummy — my ideas might run away!|お腹はやめて、ひらめきが逃げちゃう！|배는 찌르지 마세요, 영감이 도망가요!',
+    '咕嘎正在想下一个发明，请轻轻点。|Guga is thinking up the next invention. Tap gently.|グガは次の発明を考え中。やさしくタッチしてね。|구가는 다음 발명을 생각 중이에요. 살살 눌러 주세요.',
+    '这里装着弹簧和奇思妙想，一碰就想动。|Springs and wild ideas live here. One tap and they all want to move.|ここにはバネと奇想天外なアイデアが詰まってる。|여기엔 스프링과 엉뚱한 상상이 들어 있어요.',
+  ],
+  feet: [
+    '脚底有点痒，咕嘎要蹦起来啦！|My feet are ticklish — Guga is about to hop!|足の裏がくすぐったい、ジャンプしちゃう！|발바닥이 간지러워요, 구가가 폴짝 뛸 거예요!',
+    '踩稳了！这台小发明可别把我一起带走。|Feet planted! Just don’t let this invention carry me off.|しっかり立ったよ。発明に連れて行かれないようにね。|단단히 섰어요. 이 발명이 저를 데려가지 않게 해 주세요.',
+    '咕嘎的小脚跑得很快，脑洞跑得更快。|Guga’s little feet are quick, but the ideas are quicker.|グガの小さな足は速いけど、ひらめきはもっと速い。|구가의 작은 발은 빠르지만, 아이디어는 더 빨라요.',
+  ],
+  happy: [
+    '再摸摸头嘛，咕嘎最喜欢被摸头了！|A little more petting, please! Guga loves head pats.|もっとなでて！グガは頭をなでてもらうのが大好き。|머리를 더 쓰다듬어 주세요! 구가는 머리 쓰다듬기를 제일 좋아해요.',
+    '咕嘎好开心！灯泡都变成绿色啦。|Guga is so happy! The bulb turned green!|グガはごきげん！電球も緑になったよ。|구가 정말 행복해요! 전구도 초록색이 됐어요.',
+    '嘿嘿，今天的咕嘎电量满格，灵感也满格！|Hehe, Guga is fully charged today — and so are the ideas!|へへ、今日のグガはパワーもひらめきも満タン！|헤헤, 오늘 구가는 에너지도 영감도 가득해요!',
+  ],
+  angry: [
+    '咕嘎生气了！别再一直点啦，红灯都亮起来了！|Guga is angry! Stop tapping so fast — the light is turning red!|グガは怒ったよ！連打はやめて、赤いランプがついちゃう！|구가 화났어요! 계속 누르지 마세요, 빨간불이 켜졌어요!',
+    '够啦够啦！咕嘎的脑袋不是按钮，灯泡都气红了！|Enough, enough! My head is not a button — the bulb is red with anger!|もう十分！頭はボタンじゃないよ、電球まで真っ赤だ！|그만그만! 머리는 버튼이 아니에요, 전구까지 빨개졌어요!',
+    '再点下去，咕嘎要把你写进“爱乱按”的发明名单了！|Keep tapping and Guga will put you on the “loves pressing buttons” list!|これ以上押すと、発明リストに「ボタン連打魔」と書いちゃうよ！|계속 누르면 발명 명단에 ‘버튼 연타왕’으로 적을 거예요!',
+  ],
+};
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
 function paintPoster(key, force = false) {
   if (!force && loaded && !paused) return;
   const next = poster.cloneNode(false);
@@ -229,6 +275,50 @@ function paintPoster(key, force = false) {
   poster = next;
   poster.src = '/media/characters/' + key + '-hero.webp';
   poster.alt = txt(labels[key]);
+}
+/* 人物切换只用一个居中的短促入场：不左右位移，不叠两个角色。 */
+function popFigure() {
+  if (motion.matches) return;
+  figure.animate(
+    [
+      { transform: 'scale(.935) translateY(10px)' },
+      { transform: 'none' },
+    ],
+    { duration: 280, easing: 'cubic-bezier(.2,.75,.22,1)' },
+  );
+}
+function popPosterWhenReady() {
+  if (motion.matches) return;
+  const run = () => requestAnimationFrame(popFigure);
+  if (poster.complete && poster.naturalWidth) run();
+  else poster.addEventListener('load', run, { once: true });
+}
+function popSwap() {
+  if (!swapVisual) return;
+  swapVisual = false;
+  popFigure();
+}
+function setGugaMood(next = 'calm', hold = 0) {
+  if (person !== 'guga') next = 'calm';
+  gugaMood = next;
+  stage.dataset.mood = next;
+  hero?.mood?.(next);
+  clearTimeout(moodTimer);
+  if (next !== 'calm' && hold > 0) {
+    moodTimer = setTimeout(() => {
+      if (person === 'guga' && gugaMood === next) setGugaMood('calm');
+    }, hold);
+  }
+}
+function petGuga() {
+  if (person !== 'guga') return;
+  clickTrail = [];
+  closeMoves();
+  setGugaMood('happy', 4300);
+  act(pick(['Cheer', 'Hop', 'Dance', 'Flap', 'Nod', 'Spin']), true);
+  burst();
+  say('咕嘎');
+  speak(pick(gugaTalk.happy), 3300);
 }
 function status() {
   /* A character switch keeps the current model on screen; only a cold load
@@ -254,6 +344,7 @@ function drop(failed = false) {
   hero = null;
   busy = null;
   loaded = '';
+  swapVisual = false;
   paintPoster(person, true);
   status();
   if (failed)
@@ -264,14 +355,13 @@ function drop(failed = false) {
     );
 }
 async function activate(gesture) {
-  clearTimeout(switching);
-  switching = 0;
   if (person === 'wu') gesture = null;
   if (!busy && loaded === person) {
     if (gesture) {
       stage.dataset.move = gesture;
       hero?.act(gesture);
     }
+    popSwap();
     return hero;
   }
   /* Same target already in flight: share that promise. A different target
@@ -285,18 +375,20 @@ async function activate(gesture) {
   pendingWho = target;
   busy = (async () => {
     try {
-      const { createActor } = await import('./actor.js?v=21');
+      const { createActor } = await import('./actor.js?v=22');
       if (token !== serial) return;
       hero ??= createActor($('#model'), low, () => drop(true));
       hero.visible(visible && $('#reader').hidden);
       if (!(await hero.select(target)) || token !== serial) return;
       loaded = target;
       pendingWho = '';
+      hero.mood?.(gugaMood);
       hero.zoom(zoom);
       if (gesture) {
         stage.dataset.move = gesture;
         hero.act(gesture);
       }
+      popSwap();
       warmOther();
       return hero;
     } catch {
@@ -342,12 +434,12 @@ function act(name, explicit = false) {
   if (loaded === person) hero.act(name);
   else if (explicit && !paused && navigator.onLine) activate(name);
 }
-function speak(s) {
+function speak(s, duration = person === 'wu' ? 2400 : 1150) {
   const el = $('#speech');
   el.textContent = txt(s);
   el.hidden = false;
   clearTimeout(speechTimer);
-  speechTimer = setTimeout(() => (el.hidden = true), person === 'wu' ? 2400 : 1150);
+  speechTimer = setTimeout(() => (el.hidden = true), duration);
 }
 function near(v) {
   zoom = v;
@@ -467,16 +559,22 @@ function setPerson(key, first = false) {
     near(false);
     $('#speech').hidden = true;
   }
+  const use3D = !paused && navigator.onLine && (!low || hero);
   person = key;
   actionsToggle.hidden = !g;
+  $('#pet').hidden = !g;
   if (!g) closeMoves();
+  clickTrail = [];
+  setGugaMood('calm');
   topic = -1;
   $$('[data-person]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.person === key));
   identity(key);
   stop('voice');
   paintPoster(key, first);
-  figure.setAttribute('aria-label', txt(labels[key]) + ' · ' + txt(labels.drag));
-  if (!first && g) voice('咕嘎');
+  figure.setAttribute(
+    'aria-label',
+    txt(labels[key]) + ' · ' + txt(g ? labels.petHint : labels.drag),
+  );
   $('#welcome').textContent = txt(
     g
       ? '轻点道具，去工作台试一试。|Tap a gadget to try it on the workbench.|道具をタップして試そう。|소품을 눌러 사용해 보세요.'
@@ -546,34 +644,13 @@ function setPerson(key, first = false) {
     };
   });
   if (!first) {
-    for (const id of [
-      '.introCopy',
-      '#numbers',
-      '#figure',
-      '#cta',
-      '#contact',
-      '#welcome',
-    ])
-      animateIn($(id));
-    /* 按钮逐个入场：不要给绝对定位按钮的父容器加 transform，否则按钮会先挤到顶部再跳回。 */
-    if (!motion.matches)
-      $$('#topics button, #gadgets button').forEach((b, i) =>
-        b.animate(
-          [
-            { opacity: 0, transform: 'translateY(8px) scale(.96)' },
-            { opacity: 1, transform: 'none' },
-          ],
-          { duration: 340, delay: i * 28, easing: 'cubic-bezier(.2,.75,.22,1)', fill: 'backwards' },
-        ),
-      );
-    if (!paused && (!low || hero) && navigator.onLine) {
-      /* Wait for rapid clicks to settle before starting a 3D handoff, so only
-         the final role plays an entrance instead of a chain of transitions. */
-      clearTimeout(switching);
-      switching = setTimeout(() => {
-        switching = 0;
-        if (!paused && (!low || hero) && navigator.onLine) activate('Welcome');
-      }, 90);
+    /* 按钮和文字直接对齐到新位置，避免切换时几组标签同时动画叠在一起。 */
+    if (use3D) {
+      swapVisual = true;
+      activate();
+    } else {
+      swapVisual = false;
+      popPosterWhenReady();
     }
   }
 }
@@ -589,7 +666,6 @@ function animateIn(el) {
 }
 const cv = portfolio({
   act(...a) {
-    clearTimeout(switching);
     hero?.angle(0);
     hero?.focus(0, 0);
     near(false);
@@ -609,13 +685,8 @@ const cv = portfolio({
   },
 });
 $('.anchors a[href="#about"]').addEventListener('click', cv.back);
-let switching;
-function choose(key) {
-  clearTimeout(switching);
-  setPerson(key);
-}
 setPerson(person, true);
-$$('[data-person]').forEach((b) => (b.onclick = () => choose(b.dataset.person)));
+$$('[data-person]').forEach((b) => (b.onclick = () => setPerson(b.dataset.person)));
 status();
 power.onclick = () => {
   if (busy || loaded) {
@@ -632,6 +703,7 @@ $('#zoom').onclick = () => {
   near(!zoom);
   if (!loaded && !paused && navigator.onLine) activate('Look');
 };
+$('#pet').onclick = petGuga;
 $('#reset').onclick = () => {
   cv.back();
   if (topic !== -1) {
@@ -689,13 +761,27 @@ function interact(y = 0.3) {
   const g = person === 'guga',
     i = y < 0.42 ? 0 : y < 0.76 ? 1 : 2;
   if (g) {
+    const now = performance.now();
+    clickTrail = clickTrail.filter((t) => now - t < 2800);
+    clickTrail.push(now);
+    const angry = clickTrail.length >= 5;
     closeMoves();
+    if (angry) {
+      /* 一直点击：咕嘎生气，灯泡变红；头部点击仍不发出击鼓感音效。 */
+      clickTrail = [];
+      setGugaMood('angry', 3400);
+      act(pick(['Shake', 'Crouch', 'Peck', 'Flap']), true);
+      burst();
+      speak(pick(gugaTalk.angry), 3400);
+      if (i !== 0) say('咕嘎');
+      return;
+    }
+    setGugaMood('curious', 1900);
     act(randomGugaMove(), true);
     /* 头部点击不再播放击鼓感很强的「咕」音效，只保留动作、气泡与光点。 */
-    if (i === 0) {
-      burst();
-      speak('咕');
-    } else voice(['咕', '咕嘎', '嘎'][i]);
+    burst();
+    speak(pick(gugaTalk[['head', 'body', 'feet'][i]]), 3300);
+    if (i !== 0) say(['咕', '咕嘎', '嘎'][i]);
   } else {
     speak(
       [
@@ -709,7 +795,18 @@ function interact(y = 0.3) {
 figure.onpointerdown = (e) => {
   if (e.button !== 0) return;
   figure.setPointerCapture(e.pointerId);
-  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: e.clientX, turn: 0, moved: false };
+  const box = figure.getBoundingClientRect();
+  drag = {
+    id: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    start: e.clientX,
+    startY: e.clientY,
+    turn: 0,
+    moved: false,
+    pet: person === 'guga' && (e.clientY - box.top) / box.height < 0.44,
+    petted: false,
+  };
 };
 figure.onpointermove = (e) => {
   if (!drag && loaded && e.pointerType === 'mouse' && !motion.matches) {
@@ -718,8 +815,19 @@ figure.onpointermove = (e) => {
   }
   if (drag?.id !== e.pointerId) return;
   if (paused) return;
+  /* 在咕嘎头顶横向抚摸：短促入场后直接给开心反应，不把它误当成旋转。 */
+  if (drag.pet && !drag.petted && Math.abs(e.clientX - drag.start) > 14) {
+    const adx = Math.abs(e.clientX - drag.start),
+      ady = Math.abs(e.clientY - drag.startY);
+    if (adx > ady * 1.15) {
+      drag.petted = drag.moved = true;
+      petGuga();
+      return;
+    }
+  }
+  if (drag.petted) return;
   const x = Math.abs(e.clientX - drag.start),
-    y = Math.abs(e.clientY - drag.y);
+    y = Math.abs(e.clientY - drag.startY);
   if (!drag.moved && (x < 7 || x < y)) return;
   const dx = ((e.clientX - drag.x) * 6) / figure.clientWidth;
   drag.x = e.clientX;
@@ -984,7 +1092,7 @@ async function films() {
   try {
     const [v, lib, notes] = await Promise.all([
       get('/data/videos.json'),
-      filmTries++ ? import('./archive.v21.js?r=' + filmTries) : import('./archive.v21.js'),
+    filmTries++ ? import('./archive.v22.js?r=' + filmTries) : import('./archive.v22.js'),
       get('/data/film-notes.json').catch(() => ({})),
     ]);
     videos.splice(0, videos.length, ...v);
@@ -1010,7 +1118,7 @@ async function workshop() {
   try {
     const [i, shop] = await Promise.all([
       get('/data/inventions.json'),
-      labTries++ ? import('./workshop.v21.js?r=' + labTries) : import('./workshop.v21.js'),
+      labTries++ ? import('./workshop.v22.js?r=' + labTries) : import('./workshop.v22.js'),
     ]);
     items.splice(0, items.length, ...i);
     people.guga.stats[2][0] = String(items.length);

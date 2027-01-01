@@ -4,6 +4,11 @@ const smooth = (t) => {
   t = Math.max(0, Math.min(1, t));
   return t * t * (3 - 2 * t);
 };
+const MOOD_LIGHTS = {
+  happy: 0x6dffb5,
+  angry: 0xff4635,
+  curious: 0x67d8ff,
+};
 
 export function createActor(host, low, onError) {
   const scene = new T.Scene(),
@@ -32,11 +37,7 @@ export function createActor(host, low, onError) {
     head;
   const restQ = new T.Quaternion(),
     gazeQ = new T.Quaternion(),
-    euler = new T.Euler(),
-    switchQ = new T.Quaternion(),
-    switchE = new T.Euler();
-  const SWITCH_TIME = 0.62,
-    SWITCH_TRAVEL = 1.12;
+    euler = new T.Euler();
   let id = 0,
     raf = 0,
     visible = true,
@@ -60,7 +61,8 @@ export function createActor(host, low, onError) {
     blink = 0,
     slow = 0,
     currentRig = null,
-    transition = null;
+    mood = 'calm',
+    bulb = [];
   /* Both characters stay decoded and on the GPU once seen. A switch only
      swaps the visible model — no fetch, Draco decode, shader compile or
      poster flash on the second visit. */
@@ -68,55 +70,6 @@ export function createActor(host, low, onError) {
   const warmed = new Set();
   function schedule() {
     if (!gone && model && visible && !document.hidden && !raf) raf = requestAnimationFrame(draw);
-  }
-  function basePose(rig) {
-    rig.model.position.copy(rig.basePosition);
-    rig.model.quaternion.copy(rig.baseQuaternion);
-    rig.model.scale.copy(rig.baseScale);
-  }
-  function offsetPose(rig, x, y, rot, scale) {
-    rig.model.position.copy(rig.basePosition);
-    rig.model.position.x += x;
-    rig.model.position.y += y;
-    rig.model.quaternion.copy(rig.baseQuaternion);
-    rig.model.quaternion.multiply(switchQ.setFromEuler(switchE.set(0, rot, 0)));
-    rig.model.scale.copy(rig.baseScale).multiplyScalar(scale);
-  }
-  function finishSwitch() {
-    if (!transition) {
-      delete host.dataset.switching;
-      return;
-    }
-    const { incoming, outgoing } = transition;
-    if (outgoing) {
-      if (outgoing.model.parent === group) group.remove(outgoing.model);
-      outgoing.model.visible = false;
-      basePose(outgoing);
-    }
-    if (incoming) {
-      incoming.model.visible = true;
-      basePose(incoming);
-    }
-    transition = null;
-    delete host.dataset.switching;
-  }
-  function stepSwitch(now) {
-    if (!transition) return;
-    const tr = transition;
-    tr.t = Math.max(0, (now - tr.started) / 1000);
-    if (tr.outgoing) {
-      const out = smooth(Math.min(1, tr.t / 0.4));
-      offsetPose(tr.outgoing, -SWITCH_TRAVEL * out, -0.055 * out, -0.3 * out, 1 - 0.035 * out);
-    }
-    const pin = smooth(Math.min(1, Math.max(0, (tr.t - 0.04) / (tr.duration - 0.04))));
-    offsetPose(
-      tr.incoming,
-      SWITCH_TRAVEL * (1 - pin),
-      -0.06 * (1 - pin),
-      0.28 * (1 - pin),
-      0.965 + 0.035 * pin,
-    );
-    if (tr.t >= tr.duration) finishSwitch();
   }
   function resize() {
     const w = host.clientWidth,
@@ -136,7 +89,6 @@ export function createActor(host, low, onError) {
     raf = 0;
     if (!model || !visible || gone || document.hidden) return;
     const busy =
-      !!transition ||
       actions.length ||
       Math.abs(gazeX - wantX) + Math.abs(gazeY - wantY) > 0.015 ||
       blink ||
@@ -150,7 +102,6 @@ export function createActor(host, low, onError) {
     prev = now;
     if (busy) slow = Math.max(0, Math.min(24, slow + (dt > 0.045 ? 1 : -0.4)));
     age += dt;
-    stepSwitch(now);
     /* 只有咕嘎会自己表演：动作在 12 个现有片段和旧版动作中轮换；
        吴锦源保持 Idle，不再自动加动作。 */
     if (
@@ -318,9 +269,6 @@ export function createActor(host, low, onError) {
       const scale = 2 / size.y;
       scene.scale.multiplyScalar(scale);
       scene.position.sub(center.multiplyScalar(scale));
-      const basePosition = scene.position.clone(),
-        baseQuaternion = scene.quaternion.clone(),
-        baseScale = scene.scale.clone();
       const pose = [];
       const ownMorphs = [];
       scene.traverse((m) => {
@@ -359,6 +307,23 @@ export function createActor(host, low, onError) {
       if (who === 'wu') variant('Explain', 'ExplainRight', true, 1);
       variant('Look', 'Review', false, 1.035);
       variant('Nod', 'Acknowledge', true, 1.26);
+      /* 咕嘎帽檐上的灯泡由三块独立材质组成，按情绪在运行时改灯色。 */
+      const bulbs =
+        who === 'guga'
+          ? ['Plush_26', 'Plush_27', 'Plush_28']
+              .map((name) => {
+                const mesh = scene.getObjectByName(name);
+                const mat = mesh?.material;
+                if (!mat?.emissive) return null;
+                return {
+                  mat,
+                  color: mat.color.clone(),
+                  emissive: mat.emissive.clone(),
+                  intensity: mat.emissiveIntensity ?? 1,
+                };
+              })
+              .filter(Boolean)
+          : [];
       return {
         who,
         model: scene,
@@ -366,9 +331,7 @@ export function createActor(host, low, onError) {
         morphs: ownMorphs,
         head: scene.getObjectByName(who === 'wu' ? 'Head' : 'HeadGroup'),
         pose,
-        basePosition,
-        baseQuaternion,
-        baseScale,
+        bulbs,
       };
     })();
     cache.set(who, job);
@@ -383,6 +346,29 @@ export function createActor(host, low, onError) {
       node.quaternion.copy(quaternion);
       node.scale.copy(scale);
     }
+  }
+  function applyMood() {
+    if (!bulb?.length) return;
+    const value = MOOD_LIGHTS[mood],
+      tint = value == null ? null : new T.Color(value);
+    for (const part of bulb) {
+      if (!tint) {
+        part.mat.color.copy(part.color);
+        part.mat.emissive.copy(part.emissive);
+        part.mat.emissiveIntensity = part.intensity;
+      } else {
+        part.mat.color.copy(part.color).lerp(tint, 0.82);
+        part.mat.emissive.copy(part.emissive).lerp(tint, 0.92);
+        part.mat.emissiveIntensity =
+          part.intensity * (mood === 'angry' ? 2.2 : mood === 'happy' ? 1.75 : 1.35);
+      }
+    }
+  }
+  function setMood(value) {
+    if (value !== 'calm' && !MOOD_LIGHTS[value]) value = 'calm';
+    mood = value;
+    applyMood();
+    wake();
   }
   /* Compile the spare character's shaders and upload its textures while the
      current one keeps rendering. The warm frame is overwritten immediately,
@@ -416,32 +402,24 @@ export function createActor(host, low, onError) {
     const rig = await prepare(who);
     if (gone || seq !== id) return false;
     if (currentRig === rig && model) {
-      finishSwitch();
       host.dataset.actor = who;
       return true;
     }
-    finishSwitch();
-    const oldRig = currentRig,
-      animate = !motion.matches;
-    if (oldRig) {
-      if (animate) {
-        oldRig.model.visible = true;
-        basePose(oldRig);
-      } else {
-        if (oldRig.model.parent === group) group.remove(oldRig.model);
-        oldRig.model.visible = false;
-        basePose(oldRig);
-      }
+    if (model) {
+      mixer?.stopAllAction();
+      if (model.parent === group) group.remove(model);
+      model.visible = false;
     }
     resetPose(rig);
-    basePose(rig);
     rig.model.visible = true;
     person = who;
     host.dataset.actor = who;
+    delete host.dataset.switching;
     model = rig.model;
     currentRig = rig;
     morphs = rig.morphs;
     head = rig.head;
+    bulb = rig.bulbs || [];
     mixer = new T.AnimationMixer(model);
     clips = Object.fromEntries(rig.clips.map((a) => [a.name, mixer.clipAction(a)]));
     actions = [];
@@ -451,27 +429,14 @@ export function createActor(host, low, onError) {
     idle = clips.Idle?.play();
     turn = 0;
     zoom = 1;
-    if (!animate) {
-      group.rotation.y = 0;
-      cam.zoom = 1;
-    }
+    group.rotation.y = 0;
+    cam.zoom = 1;
     age = 0;
     next = 2.6;
     idleAt = 5.15;
     cycle = 0;
     blink = 0;
-    if (animate) {
-      transition = {
-        incoming: rig,
-        outgoing: oldRig,
-        t: 0,
-        started: performance.now(),
-        duration: oldRig ? SWITCH_TIME : 0.58,
-      };
-      host.dataset.switching = '1';
-      if (oldRig) offsetPose(rig, SWITCH_TRAVEL, -0.06, 0.28, 0.965);
-      else offsetPose(rig, 0.72, -0.04, 0.2, 0.975);
-    }
+    applyMood();
     resize();
     wake();
     return true;
@@ -489,6 +454,7 @@ export function createActor(host, low, onError) {
     select,
     preload,
     act,
+    mood: setMood,
     focus(x, y) {
       if (motion.matches) return;
       wantX = x;
@@ -514,7 +480,6 @@ export function createActor(host, low, onError) {
     destroy() {
       gone = true;
       id++;
-      finishSwitch();
       cancelAnimationFrame(raf);
       ro.disconnect();
       canvas.removeEventListener('webglcontextlost', lost);

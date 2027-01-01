@@ -16,8 +16,8 @@
 <link rel="preload" as="image" href="/media/characters/wu-hero.webp" fetchpriority="high">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"嘎嘎多多官方网站","alternateName":["嘎嘎多多","Gagadodo"],"url":"https://gagadodo.com/","description":"咕嘎的动画小剧场、系列短片和互动发明。"}</script>
 <script>try{const s=sessionStorage.getItem("gagadodo-theme");const h=new Date().getHours();document.documentElement.dataset.theme=(s==="day"||s==="night")?s:((h>=6&&h<18)?"day":"night")}catch{document.documentElement.dataset.theme="day"}</script>
-<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/v19.css?v=19"><link rel="stylesheet" href="/v20.css?v=20"><link rel="stylesheet" href="/v21.css?v=21">
-<script type="module" src="/js/start.v21.js"></script>
+<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/motion.css"><link rel="stylesheet" href="/v19.css?v=19"><link rel="stylesheet" href="/v20.css?v=20"><link rel="stylesheet" href="/v21.css?v=21"><link rel="stylesheet" href="/v22.css?v=22">
+<script type="module" src="/js/start.v22.js"></script>
 </head>
 <body>
 <a href="#about" class="skip" data-t="skip">跳到正文</a>
@@ -56,7 +56,7 @@
 <div id="topics"></div><div id="gadgets"></div><div id="spark" aria-hidden="true"></div>
 <div id="loadNote" role="status" hidden></div>
 <div class="speech" id="speech" role="status" hidden></div>
-<div class="modelTools"><button id="power"><i data-icon="rotate"></i><span data-t="enable">开启 3D</span></button><b></b><button id="actionsToggle" hidden aria-expanded="false" aria-controls="actionPanel" data-label="actions"><i data-icon="clapper"></i><span data-t="actions">动作</span></button><button id="zoom" data-label="zoom" data-icon="zoom"></button><button id="angles" data-label="views" data-icon="views"></button><button id="reset" data-label="reset" data-icon="reset"></button></div>
+<div class="modelTools"><button id="power"><i data-icon="rotate"></i><span data-t="enable">开启 3D</span></button><b></b><button id="actionsToggle" hidden aria-expanded="false" aria-controls="actionPanel" data-label="actions"><i data-icon="clapper"></i><span data-t="actions">动作</span></button><button id="pet" hidden data-label="pet" data-icon="heart"></button><button id="zoom" data-label="zoom" data-icon="zoom"></button><button id="angles" data-label="views" data-icon="views"></button><button id="reset" data-label="reset" data-icon="reset"></button></div>
 <div id="actionPanel" hidden><div class="actionHead"><b data-t="actionsTitle">咕嘎动作台</b><span id="actionNow"></span><button type="button" id="actionClose" class="round" data-icon="close" data-label="close"></button></div><div id="actionList"></div></div>
 </div>
 <section id="focusCard" aria-labelledby="focusTitle" inert aria-hidden="true">
@@ -82,18 +82,25 @@
 <div id="feedbackFX" aria-hidden="true" hidden><div class="rays"></div><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="labBar">
-<div class="labStatus"><div id="readout" role="status" hidden><span></span><b></b></div></div>
 <div class="labTools"><button id="labPower" class="smallbtn"><i data-icon="cube"></i><span>3D</span></button><button id="auto" class="round" data-icon="rotate" data-label="spin" aria-pressed="false"></button><button id="home" class="round" data-icon="reset" data-label="reset"></button></div>
 <button id="try" class="btn primary" disabled><i data-icon="play"></i><span data-t="try">试机</span></button>
 </div>
 </div>
-<aside id="info"></aside></div>
-<div id="labStory"></div>
-<nav class="rail" id="film" aria-label="发明编号"></nav>
+<aside id="info"></aside>
+<div id="gugaDock" class="gugaDock"></div>
+</div>
+<div id="labStory" class="labDock"><span class="labIdle" data-t="labIdle">点「试机」，看看这台发明怎么运转。</span><div id="readout" role="status" hidden><span></span><b></b></div></div>
+<nav class="rail" aria-label="发明编号"><button type="button" class="pagerArrow" id="prev" data-icon="left" data-label="prev"></button><div id="film"></div><button type="button" class="pagerArrow" id="next" data-icon="right" data-label="next"></button></nav>
 </div></section>
 <noscript><p>请开启 JavaScript 查看交互内容。<a href="https://space.bilibili.com/190822498">在 B 站观看动画</a></p></noscript>
 </main>
-<footer><div class="wrap"><div class="row"><a href="#about" class="brand"><span class="logo"><img src="/media/account.jpg" width="46" height="46" alt=""></span>gagadodo</a><a href="#about" class="round" data-icon="up" data-label="top"></a></div><p data-t="credits">© 2026 嘎嘎多多 · 非商业同人创作，AI 辅助制作。与 SHIFT UP 等权利人无隶属或授权关系。</p><nav id="policies"></nav></div></footer>
+<footer><div class="wrap footerWrap">
+<section class="messageBoard" aria-labelledby="boardTitle">
+<div class="boardHead"><div><span class="kicker">GUGA’S WALL</span><h2 id="boardTitle" data-t="boardTitle">发明留言板</h2></div><p data-t="boardSub">把下一个发明写在这里，也许它真的会发生。</p></div>
+<div class="boardScene" id="boardScene"><div class="board3d" id="board3d"><div class="boardFrame"><div class="boardFace"><div id="messageList" class="wallNotes" aria-live="polite"></div></div></div></div></div>
+</section>
+<div class="footerBase"><a href="#about" class="brand"><span class="logo"><img src="/media/account.jpg" width="46" height="46" alt=""></span>gagadodo</a><p data-t="credits">© 2026 嘎嘎多多 · 非商业同人创作，AI 辅助制作。与 SHIFT UP 等权利人无隶属或授权关系。</p><nav id="policies"></nav><a href="#about" class="round" data-icon="up" data-label="top"></a></div>
+</div></footer>
 <div id="shade" hidden></div><section id="reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle" hidden><div class="readerTop"><h2 id="readerTitle" tabindex="-1"></h2><button id="close" class="round" data-icon="close" data-label="close"></button></div><div id="content" data-nosnippet></div></section>
 <div id="toast" role="status" hidden></div>
 </body></html>
