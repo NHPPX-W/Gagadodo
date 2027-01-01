@@ -70,9 +70,9 @@ const { chromium } = require('playwright'),
     await shot('workshop', 700);
     await p.click('#try');
     await shot('working', 650);
-    await p.click('#next');
+    await p.click('#film [data-pick="0001"]');
     await p.waitForSelector('.isReady');
-    await p.click('#prev');
+    await p.click('#film [data-pick="0019"]');
     await p.waitForSelector('.isReady');
     await p.click('#allViews');
     await shot('orthogonal');
@@ -88,7 +88,7 @@ const { chromium } = require('playwright'),
     await p.waitForTimeout(500);
     await p.click('#clear');
     assert.equal(await p.locator('dialog,#shelf,.spines').count(), 0);
-    assert(await p.locator('.quickStats').count());
+    assert((await p.locator('#works .coverStats').count()) > 0);
     await p.click('[data-page="2"]');
     await p.click('#shuffle');
     await p.keyboard.press('Escape');

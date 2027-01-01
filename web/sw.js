@@ -1,6 +1,6 @@
 // A small public shell survives slow or offline session restores.
 // Private pages, documents, remote URLs, videos, models and audio are never put in Cache Storage.
-const VERSION = 'v20-workbench',
+const VERSION = 'v21-workbench',
   CACHE = 'gagadodo-shell-' + VERSION;
 const paths = [
   '/',
@@ -8,14 +8,15 @@ const paths = [
   '/motion.css',
   '/v19.css',
   '/v20.css',
-  '/js/ambience.v20.js',
-  '/js/profile.v20.js',
-  '/js/start.v20.js',
+  '/v21.css',
+  '/js/ambience.v21.js',
+  '/js/profile.v21.js',
+  '/js/start.v21.js',
   '/js/core.js',
-  '/js/archive.v20.js',
-  '/js/workshop.v20.js',
+  '/js/archive.v21.js',
+  '/js/workshop.v21.js',
   '/js/audio.js',
-  '/js/person.v20.js',
+  '/js/person.v21.js',
   '/js/signals.js',
   '/media/account.jpg',
   '/media/characters/wu-hero.webp',

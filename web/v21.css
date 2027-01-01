@@ -1,0 +1,371 @@
+/* v21 — 更顺滑的人物/道具切换、统一联系方式、居中导航、编号式发明导览 */
+
+/* 语言切换重载后先禁用吸附，恢复完板块位置再交还给滚动定位。 */
+html.restoring-position {
+  scroll-snap-type: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* 顶部「人物 / 作品 / 发明馆」始终相对页面居中。 */
+@media (max-width: 1150px) and (min-width: 741px) {
+  .anchors {
+    left: 50%;
+  }
+}
+
+/* 微信和邮箱：同一个图标容器、同样的行宽、同样的复制按钮。 */
+#contact {
+  width: min(100%, 19rem);
+  gap: 7px;
+}
+#contact .contactRow {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  gap: 6px;
+  padding: 4px 6px 4px 8px;
+}
+#contact .contactRow > a,
+#contact .contactRow > .contactLink {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 9px;
+  white-space: nowrap;
+}
+#contact .contactRow .contactLink b {
+  white-space: nowrap;
+}
+#contact .contactBadge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid color-mix(in srgb, var(--blue) 20%, transparent);
+  border-radius: 10px;
+  background: var(--wash);
+  color: var(--blue);
+  box-shadow: none;
+}
+#contact .contactRow .round {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+}
+html[data-theme='night'] #contact .contactBadge {
+  border-color: color-mix(in srgb, var(--blue) 35%, transparent);
+  background: color-mix(in srgb, var(--blue) 15%, var(--paper));
+  color: var(--ink);
+}
+@media (max-width: 740px) {
+  #contact {
+    width: min(100%, 19rem);
+    gap: 6px;
+  }
+  #contact .contactRow {
+    min-height: 40px;
+    gap: 3px;
+    padding: 3px 5px 3px 7px;
+  }
+  #contact .contactRow > a,
+  #contact .contactRow > .contactLink {
+    gap: 6px;
+  }
+  #contact .contactBadge {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+  #contact .contactRow .round {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+  }
+}
+
+/* 人物模型：控制条永远在模型与场景标签之上，不被任何贴纸按钮盖住。 */
+#about .modelTools {
+  z-index: 9;
+}
+@media (min-width: 941px) {
+  /* 旧版用百分比 max-height，遇到矮窗口不会收缩，导致控制条落到遮挡区。 */
+  #about .stage {
+    max-height: calc(100svh - var(--bar) - 18px);
+  }
+}
+@media (max-width: 740px) {
+  #about .modelTools {
+    bottom: max(2px, env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 941px) and (max-height: 720px) {
+  /* 矮窗口保留滚轮翻屏，但左栏内容可内部滚动，不再被整块裁掉。 */
+  #about .leading {
+    max-height: calc(100svh - var(--bar) - 18px);
+    padding-top: 8px;
+    padding-bottom: 8px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    align-self: start;
+  }
+  /* 同步收紧左栏节奏，让常见 1366×650 / 1280×720 窗口仍能一屏看全。 */
+  #about #greeting {
+    margin: 12px 0 8px;
+    font-size: clamp(54px, 8.5vh, 90px);
+  }
+  #about #greeting small {
+    font-size: clamp(17px, 2.4vh, 26px);
+  }
+  #about #role {
+    font-size: clamp(22px, 3.4vh, 34px);
+  }
+  #about #lead {
+    min-height: 0;
+    margin: 8px 0 12px;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  #about #numbers small {
+    margin-top: 3px;
+  }
+  #about #cta {
+    margin-top: 12px;
+  }
+  #about #cta .btn {
+    min-height: 47px;
+  }
+  #about #contact {
+    margin-top: 8px;
+    gap: 5px;
+  }
+  #about #contact .contactRow {
+    min-height: 40px;
+    padding-block: 4px;
+  }
+  #about #welcome {
+    display: none;
+  }
+}
+
+/* 作品封面：播放量与点赞数直接叠在封面左下，不再受窗口高度隐藏。 */
+.coverStats {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #111827d9;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  backdrop-filter: blur(6px);
+}
+.coverStats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.coverStats svg {
+  flex: none;
+  opacity: 0.92;
+}
+.coverPlatform {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #111827c7;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+@media (max-width: 740px) {
+  .coverStats {
+    left: 7px;
+    bottom: 7px;
+    gap: 6px;
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+  .coverPlatform {
+    top: 7px;
+    right: 7px;
+    font-size: 10px;
+  }
+}
+
+/* 发明馆：编号导览替代道具图标与上下件箭头；咕嘎台词独立成一条剧情注脚。 */
+#inventions #labStory {
+  flex: none;
+  margin-top: clamp(6px, 1vh, 12px);
+}
+.gugaSpeak {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 6px 20px -16px #1a275e66;
+}
+.gugaMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--wash);
+}
+.gugaMark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gugaWords {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: 8px;
+}
+.gugaWords small {
+  flex: none;
+  color: var(--blue);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.gugaWords blockquote {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(11.5px, 1.25vw, 14px);
+  font-weight: 550;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+}
+.inventedAt {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  margin-left: 6px;
+  color: var(--muted);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.inventedAt small {
+  font-size: 10px;
+  font-weight: 600;
+}
+.inventedAt b {
+  color: var(--ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+#inventions .rail {
+  justify-content: center;
+  gap: 0;
+  margin-top: clamp(6px, 1vh, 10px);
+}
+#inventions #film {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  overflow: visible;
+  width: 100%;
+  padding: 2px;
+}
+#inventions #film button,
+#inventions #film button:nth-child(n) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: auto;
+  min-width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    transform 0.18s;
+}
+#inventions #film button:hover,
+#inventions #film button:focus-visible {
+  background: var(--wash);
+  color: var(--blue);
+  transform: translateY(-1px);
+}
+#inventions #film button[aria-current] {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 5px 12px -7px #14193688;
+}
+@media (max-width: 740px) {
+  .gugaSpeak {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px 8px;
+    padding: 7px 10px;
+  }
+  .gugaWords {
+    flex: 1 1 65%;
+    flex-wrap: wrap;
+    gap: 3px 7px;
+  }
+  .gugaWords blockquote {
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+  .inventedAt {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 5px;
+    margin-left: auto;
+  }
+  #inventions #film {
+    gap: 3px;
+  }
+  #inventions #film button,
+  #inventions #film button:nth-child(n) {
+    min-width: 28px;
+    height: 30px;
+    padding: 0 5px;
+    font-size: 11px;
+  }
+}
+
+/* 作品档案里的资料更长，保留可滚动内容区；返回按钮单独占位。 */
+#focusNav {
+  flex-wrap: wrap;
+}

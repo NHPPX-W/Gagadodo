@@ -62,36 +62,6 @@ const sortNames = {
   duration: '时长|Duration|長さ|길이',
 };
 const compact = new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 1 });
-function summary(v) {
-  const fields = [
-    ['views', 'eye'],
-    ['likes', 'heart'],
-    ['comments', 'note'],
-  ].filter(([k]) => v[k] != null);
-  const platform = v.bvid ? tr('B 站', 'Bilibili') : tr('抖音', 'Douyin');
-  const stats = fields
-    .map(([k, ic]) => {
-      const label = txt(sortNames[k]) + ' ' + v[k].toLocaleString(lang);
-      return (
-        '<span title="' +
-        label +
-        '" aria-label="' +
-        label +
-        '">' +
-        icon(ic, 15) +
-        compact.format(v[k]) +
-        '</span>'
-      );
-    })
-    .join('');
-  return (
-    '<div class="quickStats"><b>' +
-    platform +
-    '</b>' +
-    (stats || '<span>' + txt('暂无数据|No stats|未記録|기록 없음') + '</span>') +
-    '</div>'
-  );
-}
 export function createLibrary(videos, items, openLab, notes = {}) {
   const list = $('#list'),
     pages = $('#pages'),
@@ -245,6 +215,26 @@ export function createLibrary(videos, items, openLab, notes = {}) {
           '<img data-src="' +
           esc(v.image) +
           '" alt="" width="480" height="270" loading="lazy" decoding="async">';
+        const platform = v.bvid ? tr('B 站', 'Bilibili') : tr('抖音', 'Douyin');
+        const stats = [
+          ['views', 'eye'],
+          ['likes', 'heart'],
+        ]
+          .filter(([k]) => v[k] != null)
+          .map(([k, ic]) => {
+            const label = txt(sortNames[k]) + ' ' + v[k].toLocaleString(lang);
+            return (
+              '<span title="' +
+              label +
+              '" aria-label="' +
+              label +
+              '">' +
+              icon(ic, 12) +
+              compact.format(v[k]) +
+              '</span>'
+            );
+          })
+          .join('');
         return (
           '<article class="card"><a aria-label="' +
           esc(title(v)) +
@@ -258,6 +248,10 @@ export function createLibrary(videos, items, openLab, notes = {}) {
           poster +
           duration(v.duration) +
           (link(v).length ? '<small>' + txt('可试机|3D lab|体験|체험') + '</small>' : '') +
+          '<span class="coverPlatform">' +
+          platform +
+          '</span>' +
+          (stats ? '<span class="coverStats">' + stats + '</span>' : '') +
           '</a><h3><button data-video="' +
           v.id +
           '" title="' +
@@ -265,7 +259,6 @@ export function createLibrary(videos, items, openLab, notes = {}) {
           '">' +
           esc(title(v)) +
           '</button></h3>' +
-          summary(v) +
           '<div class="row"><span>' +
           esc(category(v)) +
           ' · ' +

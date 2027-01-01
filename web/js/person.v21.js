@@ -8,14 +8,13 @@ export const people = {
     badge: '求职中 · 2027 届|Open to work · 2027|就職活動中 · 2027 年卒|구직 중 · 2027년 졸업',
     role: '新媒体运营 / 短视频编导|Social media & short-form video|SNS 運営・ショート動画制作|소셜 미디어 운영 · 숏폼 연출',
     intro:
-      '我在成都，独立运营「嘎嘎多多」。从一个生活笑点到 60 集动画短剧，我负责选题、剧本分镜、AI 动画与剪辑，也在 B 站、抖音和 TikTok 发布作品、分析观众反馈。|I run Gagadodo, an animated comedy series about everyday mishaps. I write, storyboard and edit each short, then adapt it for Bilibili, Douyin and TikTok.|成都で「Gagadodo」を運営。日常の小さな困りごとを意外な結末のコメディにし、脚本・絵コンテ・アニメ制作から編集、3 媒体での配信と分析まで担当します。|청두에서 Gagadodo를 운영합니다. 일상의 작은 불편을 반전 코미디로 풀고 콘티, 애니메이션, 편집부터 세 플랫폼의 게시와 분석까지 담당합니다.',
+      '我在成都，独立运营「嘎嘎多多」。从选题、分镜、AI 动画到剪辑和发行，每一集都由我独立完成。|Based in Chengdu, I independently write, storyboard, animate, edit and release every episode of Gagadodo.|成都で「Gagadodo」を個人運営。企画、絵コンテ、AI アニメ、編集から配信まで一人で手がけています。|청두에서 Gagadodo를 운영합니다. 기획, 콘티, AI 애니메이션, 편집부터 배포까지 직접 맡습니다.',
     stats: [
       ['158.4万|1.584M|158.4万|158.4만', 'B 站累计播放|Bilibili views|Bilibili 再生|빌리빌리 조회'],
       ['30.6万|306K|30.6万|30.6만', '单条最高播放|Top video|最高再生|최고 조회'],
       ['14万|140K|14万|14만', '抖音累计获赞|Douyin likes|Douyin いいね|더우인 좋아요'],
     ],
     cta: '看代表作|Highlights|代表作|대표작',
-    cta2: '查看简历|Résumé|履歴書|이력서',
     topics: [
       [
         'clapper',
@@ -105,7 +104,7 @@ export function identity(key) {
     : '<div class="contactRow wechatRow"><button type="button" class="contactLink" id="wechatCopy" title="' +
       txt('点击复制微信号|Click to copy the WeChat ID|クリックでWeChat IDをコピー|클릭하여 위챗 ID 복사') +
       '"><span class="contactBadge" aria-hidden="true">' +
-      txt('微|W|微|위') +
+      icon('chat', 18) +
       '</span><span>' +
       txt('微信|WeChat|WeChat|위챗') +
       ' <b>wjy555554444</b></span></button><button class="round" id="copyWechat" aria-label="' +
@@ -117,7 +116,9 @@ export function identity(key) {
       '" title="' +
       txt('点击复制邮箱|Click to copy the email|クリックでアドレスをコピー|클릭하여 이메일 복사') +
       '">' +
-      icon('mail', 19) +
+      '<span class="contactBadge" aria-hidden="true">' +
+      icon('mail', 18) +
+      '</span>' +
       email +
       '</a><button class="round" id="copy" aria-label="' +
       txt('复制邮箱|Copy email|アドレスをコピー|이메일 복사') +
@@ -141,14 +142,7 @@ export function identity(key) {
     icon('play') +
     txt(who.cta) +
     '</a>' +
-    (g
-      ? '<a class="btn light" href="#inventions">' + icon('cube') + txt(who.cta2) + '</a>'
-      : '<a class="btn light" rel="nofollow" href="' +
-        $('#resumeLink').getAttribute('href') +
-        '">' +
-        txt(who.cta2) +
-        icon('out') +
-        '</a>');
+    (g ? '<a class="btn light" href="#inventions">' + icon('cube') + txt(who.cta2) + '</a>' : '');
   $('#topics').innerHTML = who.topics
     .map(
       ([ic, t, , sub], i) =>

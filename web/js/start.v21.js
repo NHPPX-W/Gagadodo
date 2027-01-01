@@ -1,7 +1,7 @@
 import { setupPage, loadedNote } from './core.js';
-import { player, sky, burst, decor } from './ambience.v20.js';
-import { portfolio } from './profile.v20.js';
-import { people, identity } from './person.v20.js';
+import { player, sky, burst, decor } from './ambience.v21.js';
+import { portfolio } from './profile.v21.js';
+import { people, identity } from './person.v21.js';
 import { effects, say, stop } from './audio.js';
 import {
   $,
@@ -80,8 +80,6 @@ const labels = {
   workshop: '发明档案馆|Invention lab|発明ラボ|발명 연구실',
   index: '图鉴|Catalog|図鑑|도감',
   try: '试机|Try it|試す|실행',
-  prev: '上一件|Previous|前へ|이전',
-  next: '下一件|Next|次へ|다음',
   top: '回到顶部|Back to top|上に戻る|맨 위로',
   close: '关闭|Close|閉じる|닫기',
   credits:
@@ -89,6 +87,9 @@ const labels = {
 };
 translate(labels);
 setLanguage();
+try {
+  if (sessionStorage.getItem('gagadodo-keep-panel')) history.scrollRestoration = 'manual';
+} catch {}
 /* Keep the current panel across the language reload, and never let a stale
    deep-link hash drag the newcomer to another section. */
 $('#lang').onchange = () => {
@@ -97,8 +98,25 @@ $('#lang').onchange = () => {
   const u = new URL(location.href);
   if (el.value === 'auto') u.searchParams.delete('lang');
   else u.searchParams.set('lang', el.value);
+  const bar = $('#top')?.offsetHeight || 0;
+  let section = 'about',
+    offset = scrollY;
+  for (const id of ['about', 'works', 'inventions']) {
+    const top = $('#' + id).offsetTop - bar;
+    if (scrollY >= top - 4) {
+      section = id;
+      offset = scrollY - top;
+    }
+  }
   try {
-    sessionStorage.setItem('gagadodo-keep-scroll', String(Math.round(scrollY)));
+    sessionStorage.setItem(
+      'gagadodo-keep-panel',
+      JSON.stringify({ section, offset: Math.round(offset) }),
+    );
+    sessionStorage.removeItem('gagadodo-keep-scroll');
+  } catch {}
+  try {
+    history.scrollRestoration = 'manual';
   } catch {}
   u.hash = '';
   location.replace(u);
@@ -203,6 +221,15 @@ let hero = null,
   speechTimer,
   drag = null,
   heroReady = false;
+function paintPoster(key, force = false) {
+  if (!force && loaded && !paused) return;
+  const next = poster.cloneNode(false);
+  next.removeAttribute('src');
+  poster.replaceWith(next);
+  poster = next;
+  poster.src = '/media/characters/' + key + '-hero.webp';
+  poster.alt = txt(labels[key]);
+}
 function status() {
   /* A character switch keeps the current model on screen; only a cold load
      (nothing rendered yet) shows the loading state. */
@@ -227,6 +254,7 @@ function drop(failed = false) {
   hero = null;
   busy = null;
   loaded = '';
+  paintPoster(person, true);
   status();
   if (failed)
     notice(
@@ -236,9 +264,14 @@ function drop(failed = false) {
     );
 }
 async function activate(gesture) {
+  clearTimeout(switching);
+  switching = 0;
   if (person === 'wu') gesture = null;
   if (!busy && loaded === person) {
-    if (gesture) hero?.act(gesture);
+    if (gesture) {
+      stage.dataset.move = gesture;
+      hero?.act(gesture);
+    }
     return hero;
   }
   /* Same target already in flight: share that promise. A different target
@@ -252,7 +285,7 @@ async function activate(gesture) {
   pendingWho = target;
   busy = (async () => {
     try {
-      const { createActor } = await import('./actor.js');
+      const { createActor } = await import('./actor.js?v=21');
       if (token !== serial) return;
       hero ??= createActor($('#model'), low, () => drop(true));
       hero.visible(visible && $('#reader').hidden);
@@ -260,7 +293,10 @@ async function activate(gesture) {
       loaded = target;
       pendingWho = '';
       hero.zoom(zoom);
-      if (gesture) hero.act(gesture);
+      if (gesture) {
+        stage.dataset.move = gesture;
+        hero.act(gesture);
+      }
       warmOther();
       return hero;
     } catch {
@@ -295,14 +331,15 @@ function warmOther() {
     const run = () => {
       if (hero && loaded === person && !busy && !paused) hero.preload(other);
     };
-    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 3500 });
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1200 });
     else run();
-  }, 900);
+  }, 320);
 }
 function act(name, explicit = false) {
   /* 动作与互动只属于咕嘎；吴锦源保持安静的展示姿态。 */
   if (person === 'wu') return;
-  if (loaded) hero.act(name);
+  stage.dataset.move = name;
+  if (loaded === person) hero.act(name);
   else if (explicit && !paused && navigator.onLine) activate(name);
 }
 function speak(s) {
@@ -346,6 +383,17 @@ const gugaMoves = [
   ['Review', '端详|Review|じっくり見る|살펴보기'],
   ['Acknowledge', '回应|Acknowledge|うなずいて応える|반응하기'],
 ];
+let moveBag = [];
+function randomGugaMove() {
+  if (!moveBag.length) {
+    moveBag = gugaMoves.map(([name]) => name);
+    for (let i = moveBag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [moveBag[i], moveBag[j]] = [moveBag[j], moveBag[i]];
+    }
+  }
+  return moveBag.pop();
+}
 const actionPanel = $('#actionPanel'),
   actionList = $('#actionList'),
   actionNow = $('#actionNow'),
@@ -426,20 +474,13 @@ function setPerson(key, first = false) {
   $$('[data-person]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.person === key));
   identity(key);
   stop('voice');
-  if (!first) {
-    const next = poster.cloneNode(false);
-    next.removeAttribute('src');
-    poster.replaceWith(next);
-    poster = next;
-  }
-  poster.src = '/media/characters/' + key + '-hero.webp';
-  poster.alt = txt(labels[key]);
+  paintPoster(key, first);
   figure.setAttribute('aria-label', txt(labels[key]) + ' · ' + txt(labels.drag));
   if (!first && g) voice('咕嘎');
   $('#welcome').textContent = txt(
     g
       ? '轻点道具，去工作台试一试。|Tap a gadget to try it on the workbench.|道具をタップして試そう。|소품을 눌러 사용해 보세요.'
-      : '谢谢你来看我的作品。点人物旁的标签，看看一集动画怎么诞生。|Thanks for visiting. Choose a label to explore how I make an episode.|ご訪問ありがとうございます。ラベルから制作の流れをご覧ください。|방문해 주셔서 감사합니다. 버튼으로 제작 과정을 살펴보세요.',
+      : '点旁边标签，看看一集动画怎么诞生。|Tap a label to see how an episode is made.|ラベルから制作の流れをご覧ください。|버튼을 눌러 제작 과정을 살펴보세요.',
   );
   $('#gadgets').innerHTML = g
     ? ['0005', '0019']
@@ -468,15 +509,13 @@ function setPerson(key, first = false) {
     act(g ? 'Hop' : 'Show');
     window.dispatchEvent(new Event(g ? 'episodes' : 'featured'));
   };
-  $('#cta').lastChild.onclick = (e) => {
-    if (g) {
+  const secondCTA = $('#cta').children[1];
+  if (g && secondCTA) {
+    secondCTA.onclick = (e) => {
       act('Cheer');
       openLab(topic === 1 ? '0001' : items.at(-1)?.id);
-    } else if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
-      e.preventDefault();
-      cv.open(4);
-    }
-  };
+    };
+  }
   const buttons = $$('[data-topic]');
   buttons.forEach((b, i) => {
     b.setAttribute('aria-controls', g ? 'lead' : 'focusCard');
@@ -527,7 +566,15 @@ function setPerson(key, first = false) {
           { duration: 340, delay: i * 28, easing: 'cubic-bezier(.2,.75,.22,1)', fill: 'backwards' },
         ),
       );
-    if (!paused && (!low || hero) && navigator.onLine) activate('Welcome');
+    if (!paused && (!low || hero) && navigator.onLine) {
+      /* Wait for rapid clicks to settle before starting a 3D handoff, so only
+         the final role plays an entrance instead of a chain of transitions. */
+      clearTimeout(switching);
+      switching = setTimeout(() => {
+        switching = 0;
+        if (!paused && (!low || hero) && navigator.onLine) activate('Welcome');
+      }, 90);
+    }
   }
 }
 function animateIn(el) {
@@ -642,14 +689,13 @@ function interact(y = 0.3) {
   const g = person === 'guga',
     i = y < 0.42 ? 0 : y < 0.76 ? 1 : 2;
   if (g) {
-    const pool =
-      i === 0
-        ? ['ThumbsUp', 'WaveL', 'Shake', 'Peck', 'Nod', 'Look']
-        : i === 1
-          ? ['Dance', 'Jump', 'Hop', 'Spin', 'March', 'Flap', 'Fly']
-          : ['Crouch', 'Strut', 'Waddle', 'Bow', 'Cheer', 'Spin'];
-    act(pool[Math.floor(Math.random() * pool.length)], true);
-    voice(['咕', '咕嘎', '嘎'][i]);
+    closeMoves();
+    act(randomGugaMove(), true);
+    /* 头部点击不再播放击鼓感很强的「咕」音效，只保留动作、气泡与光点。 */
+    if (i === 0) {
+      burst();
+      speak('咕');
+    } else voice(['咕', '咕嘎', '嘎'][i]);
   } else {
     speak(
       [
@@ -757,7 +803,7 @@ function enterSection(i) {
   if (id === 'about') {
     if (loaded === person && !motion.matches) {
       hero?.focus(0, 0);
-      hero.act(person === 'wu' ? 'Welcome' : 'Wave');
+      if (person === 'guga') hero.act('Wave');
     }
   } else if (id === 'works') {
     dispatchEvent(new Event('section:works'));
@@ -938,7 +984,7 @@ async function films() {
   try {
     const [v, lib, notes] = await Promise.all([
       get('/data/videos.json'),
-      filmTries++ ? import('./archive.v20.js?r=' + filmTries) : import('./archive.v20.js'),
+      filmTries++ ? import('./archive.v21.js?r=' + filmTries) : import('./archive.v21.js'),
       get('/data/film-notes.json').catch(() => ({})),
     ]);
     videos.splice(0, videos.length, ...v);
@@ -964,13 +1010,14 @@ async function workshop() {
   try {
     const [i, shop] = await Promise.all([
       get('/data/inventions.json'),
-      labTries++ ? import('./workshop.v20.js?r=' + labTries) : import('./workshop.v20.js'),
+      labTries++ ? import('./workshop.v21.js?r=' + labTries) : import('./workshop.v21.js'),
     ]);
     items.splice(0, items.length, ...i);
     people.guga.stats[2][0] = String(items.length);
     $('#labFailure').hidden = true;
     $('#bench').hidden = false;
     $('.rail').hidden = false;
+    $('#labStory').hidden = false;
     lab = shop.createWorkshop(items, videos, (id) => archive?.open(id), initialId);
     archive?.refresh();
     if (translated)
@@ -990,6 +1037,7 @@ async function workshop() {
   } catch {
     $('#bench').hidden = true;
     $('.rail').hidden = true;
+    $('#labStory').hidden = true;
     retry($('#labFailure'), workshop);
   } finally {
     waitingI = false;
@@ -1001,11 +1049,41 @@ async function fetchData() {
   const initial = firstNavigation;
   firstNavigation = false;
   await Promise.allSettled([films(), workshop()]);
-  let keep = null;
+  if (translated) await Promise.allSettled([names, translations]);
+  let panel = null,
+    keep = null;
   try {
+    const saved = sessionStorage.getItem('gagadodo-keep-panel');
+    sessionStorage.removeItem('gagadodo-keep-panel');
+    if (saved) panel = JSON.parse(saved);
     keep = sessionStorage.getItem('gagadodo-keep-scroll');
     if (keep != null) sessionStorage.removeItem('gagadodo-keep-scroll');
   } catch {}
+  if (panel?.section) {
+    const target = $('#' + panel.section);
+    if (target) {
+      try {
+        if (document.fonts?.ready) await document.fonts.ready;
+      } catch {}
+      const bar = $('#top')?.offsetHeight || 0;
+      const top = Math.max(0, target.offsetTop - bar + (Number(panel.offset) || 0));
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      document.documentElement.classList.add('restoring-position');
+      scrollTo({ top, behavior: 'instant' });
+      updateNav();
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          document.documentElement.classList.remove('restoring-position');
+          try {
+            history.scrollRestoration = 'auto';
+          } catch {}
+        }),
+      );
+      return;
+    }
+  }
   if (keep != null) {
     /* Language switch: return to the same panel instead of any old hash. */
     requestAnimationFrame(() => {

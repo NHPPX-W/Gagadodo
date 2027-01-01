@@ -16,7 +16,10 @@
     "episode": 1,
     "series": "episode",
     "bvid": "BV1TRN861E2z",
-    "seconds": 4
+    "seconds": 4,
+    "quote": "咕！吐司坐小车，牛奶走软管——只要别在拐弯处撞车，早餐就能自己到床边。",
+    "quoteEn": "Gu! Toast rides the trolley and milk travels through the tube. As long as nothing crashes at the bend, breakfast makes it to the bedside by itself.",
+    "inventedAt": "2026-07-15"
   },
   {
     "id": "0002",
@@ -35,7 +38,10 @@
     "episode": 4,
     "series": "episode",
     "bvid": "BV1SBNd6pEeT",
-    "seconds": 3.6
+    "seconds": 3.6,
+    "quote": "嘎！它认出饿脸就会发饼干。摄像头只负责看，不会偷吃。",
+    "quoteEn": "Ga! It spots a hungry face and fires a cookie. The camera only watches — it never takes a bite.",
+    "inventedAt": "2026-07-17"
   },
   {
     "id": "0003",
@@ -54,7 +60,10 @@
     "episode": 6,
     "series": "episode",
     "bvid": "BV1FVKz6bEtu",
-    "seconds": 3.6
+    "seconds": 3.6,
+    "quote": "咕咕！四只闹钟一起跑，卧室就变成赛场。追上它们，再按顶部开关！",
+    "quoteEn": "Gu-gu! Four alarm clocks on wheels turn the bedroom into a race. Catch them, then press the switch on top!",
+    "inventedAt": "2026-07-19"
   },
   {
     "id": "0004",
@@ -73,7 +82,10 @@
     "episode": 19,
     "series": "episode",
     "bvid": null,
-    "seconds": 4
+    "seconds": 4,
+    "quote": "嘎～天黑了别怕，球会发光。留给下一位寻宝人，跟着亮光走。",
+    "quoteEn": "Ga~ Don't be afraid of the dark; the ball lights up. I left it for the next treasure hunter — follow the glow.",
+    "inventedAt": "2026-08-10"
   },
   {
     "id": "0005",
@@ -92,7 +104,10 @@
     "episode": 36,
     "series": "episode",
     "bvid": "BV19Wan6FENo",
-    "seconds": 4
+    "seconds": 4,
+    "quote": "咕！绿灯说真话，红灯说……咕嘎没有偷吃蛋糕！……怎么又红了？",
+    "quoteEn": "Gu! Green means true, red means... Guga didn't eat the cake! ...Why is it red again?",
+    "inventedAt": "2026-09-29"
   },
   {
     "id": "0006",
@@ -111,7 +126,10 @@
     "episode": 43,
     "series": "episode",
     "bvid": "BV12Ppd64Er5",
-    "seconds": 4
+    "seconds": 4,
+    "quote": "嘎？插头……应该插了吧？按下环形灯，我就能去 Doro 的梦里看看。",
+    "quoteEn": "Ga? The plug... it's plugged in, right? Press the ring light and I can peek into Doro's dream.",
+    "inventedAt": "2026-10-13"
   },
   {
     "id": "0007",
@@ -130,7 +148,10 @@
     "episode": 50,
     "series": "episode",
     "bvid": "BV1V74J62EZ8",
-    "seconds": 3.6
+    "seconds": 3.6,
+    "quote": "咕！三道题都答对，门才开。可出题的人，也得记得答案呀。",
+    "quoteEn": "Gu! Three right answers and the door opens. But whoever wrote the questions has to remember the answers too.",
+    "inventedAt": "2026-11-07"
   },
   {
     "id": "0008",
@@ -149,7 +170,10 @@
     "episode": 51,
     "series": "episode",
     "bvid": "BV1tRWi6yEvC",
-    "seconds": 4
+    "seconds": 4,
+    "quote": "嘎！这次有光盘槽。睡前选好游戏，梦里就能自己闯关。",
+    "quoteEn": "Ga! This version has a disc slot. Pick a game before bed and you can play it yourself in your dream.",
+    "inventedAt": "2026-11-13"
   },
   {
     "id": "0009",
@@ -168,7 +192,10 @@
     "episode": 52,
     "series": "episode",
     "bvid": "BV1XWsn6CE2D",
-    "seconds": 3.8
+    "seconds": 3.8,
+    "quote": "咕～太阳在，我就亮；太阳下班，我也下班。",
+    "quoteEn": "Gu~ If the sun is out, I shine. When the sun clocks out, so do I.",
+    "inventedAt": "2026-11-16"
   },
   {
     "id": "0010",
@@ -187,7 +214,10 @@
     "episode": 52,
     "series": "episode",
     "bvid": "BV1XWsn6CE2D",
-    "seconds": 4
+    "seconds": 4,
+    "quote": "嘎！镜子里那只企鹅是不是很眼熟？我把平行世界搬到草坪上了。",
+    "quoteEn": "Ga! Doesn't that penguin in the mirror look familiar? I moved a parallel world onto the lawn.",
+    "inventedAt": "2026-11-16"
   },
   {
     "id": "0011",
@@ -206,7 +236,10 @@
     "episode": 52,
     "series": "episode",
     "bvid": "BV1XWsn6CE2D",
-    "seconds": 5
+    "seconds": 5,
+    "quote": "咕……按一下回到五秒前。可想好要做什么，五秒又过去了。",
+    "quoteEn": "Gu... Press once to go five seconds back. By the time I decide what to do, five seconds are gone again.",
+    "inventedAt": "2026-11-16"
   },
   {
     "id": "0012",
@@ -225,7 +258,10 @@
     "episode": 57,
     "series": "episode",
     "bvid": "BV1gnC1zBEt3",
-    "seconds": 4
+    "seconds": 4,
+    "quote": "嘎！小木凳绑上扫地机，再挂一筐零食，客厅就有专车了。",
+    "quoteEn": "Ga! Stool plus robot vacuum plus a basket of snacks — the living room finally has its own car.",
+    "inventedAt": "2026-12-14"
   },
   {
     "id": "0013",
@@ -244,7 +280,10 @@
     "episode": 56,
     "series": "episode",
     "bvid": "BV1pJkQzzEvS",
-    "seconds": 3.6
+    "seconds": 3.6,
+    "quote": "咕！纸条写着「今日会撞」。我还没想好要不要看下一张。",
+    "quoteEn": "Gu! The paper says 'you will bump into something today.' I haven't decided whether to pull the next one.",
+    "inventedAt": "2026-12-08"
   },
   {
     "id": "0014",
@@ -263,7 +302,10 @@
     "episode": 58,
     "series": "episode",
     "bvid": "BV1buUizXEE2",
-    "seconds": 4
+    "seconds": 4,
+    "quote": "嘎！按下黄钮，门就打开。等等……返回键装在哪里了？",
+    "quoteEn": "Ga! Press the yellow button and the door opens. Wait... where did I install the return button?",
+    "inventedAt": "2026-12-19"
   },
   {
     "id": "0015",
@@ -282,7 +324,10 @@
     "episode": 58,
     "series": "episode",
     "bvid": "BV1buUizXEE2",
-    "seconds": 4
+    "seconds": 4,
+    "quote": "咕！领结里也能藏时光机。带着今天的记忆，回到昨天再试一次。",
+    "quoteEn": "Gu! A time machine hidden in a bow tie. Keep today's memories and go back to try yesterday again.",
+    "inventedAt": "2026-12-19"
   },
   {
     "id": "0016",
@@ -301,7 +346,10 @@
     "episode": 8,
     "series": "short",
     "bvid": "BV1M11iz7EJY",
-    "seconds": 2.6
+    "seconds": 2.6,
+    "quote": "嘎！机器在旁边等，按摩师是我和 Doro。十块钱，服务结束红灯才亮。",
+    "quoteEn": "Ga! The machine waits while Doro and I do the massage. Ten yuan — the red light comes on only when we finish.",
+    "inventedAt": "2026-12-02"
   },
   {
     "id": "0017",
@@ -320,7 +368,10 @@
     "episode": 24,
     "series": "short",
     "bvid": "BV1ySSLzZEJM",
-    "seconds": 2.9
+    "seconds": 2.9,
+    "quote": "嘎～按下红钮，信号灯亮。它和封面上的小企鹅是不是一模一样？",
+    "quoteEn": "Ga~ Press the red button and the signal lights up. Does it look just like the little penguin on the cover?",
+    "inventedAt": "2026-12-26"
   },
   {
     "id": "0018",
@@ -339,7 +390,10 @@
     "episode": 59,
     "series": "episode",
     "bvid": "BV1A52MzfEHK",
-    "seconds": 3.45
+    "seconds": 3.45,
+    "quote": "咕！线索一出现，两边的镜圈就亮。戴上它，连沉默的角落也会说话。",
+    "quoteEn": "Gu! When a clue appears, both rims light up. Put them on and even the quietest corner has something to say.",
+    "inventedAt": "2026-12-29"
   },
   {
     "id": "0019",
@@ -358,6 +412,9 @@
     "episode": 60,
     "series": "episode",
     "bvid": "BV1m42CziESF",
-    "seconds": 3.9
+    "seconds": 3.9,
+    "quote": "嘎……咕？咕嘎！它把我的两个音节送上屏幕，还画成了蓝色声波。",
+    "quoteEn": "Ga... Gu? Guga! It puts my two sounds on the screen and turns them into a blue waveform.",
+    "inventedAt": "2026-12-31"
   }
 ]

@@ -14,7 +14,8 @@ const { chromium } = require('playwright');
       await p.goto('http://127.0.0.1:8197/?lang=' + lang);
       await p.waitForSelector('[data-topic]');
       await p.evaluate(() => document.fonts.ready);
-      await p.click('#resumeLink');
+      await p.click('[data-topic="0"]');
+      await p.waitForTimeout(180);
       for (const w of [
         320, 360, 384, 386, 390, 411, 440, 480, 485, 741, 760, 801, 850, 861, 890, 940, 945, 1000, 1031,
         1060, 1100, 1140, 1198, 1240, 1366, 1510,
@@ -33,7 +34,6 @@ const { chromium } = require('playwright');
             d('#focusCard'),
             d('#focusBody'),
             d('#focusActions'),
-            innerWidth >= 1100 && r('#fullResume').right > r('#direct').left,
             r('#focusActions').bottom > r('#focusCard').bottom + 1,
             r('#direct').bottom > r('#focusCard').bottom + 1,
           ];

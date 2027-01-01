@@ -77,6 +77,7 @@ export const icons = {
   star: 'm12 2 3 6.5 7 1-5 5 1.3 7-6.3-3.4-6.3 3.4 1.3-7-5-5 7-1Z',
   book: 'M3 4q5-2 9 2 4-4 9-2v15q-5-2-9 2-4-4-9-2Zm9 2v15',
   mail: 'M2 5h20v14H2zm0 0 10 8L22 5',
+  chat: 'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5ZM8 11h.01M12 11h.01M16 11h.01',
   check: 'm4 12 5 5L20 6',
   link: 'm10 14 4-4m-6 1-3 3a4 4 0 0 0 6 6l4-4m1-3 3-3a4 4 0 0 0-6-6L9 8',
 };
@@ -298,7 +299,6 @@ export async function copy(s) {
 export const pages = {
   privacy: '隐私说明|Privacy|プライバシー|개인정보',
   terms: '使用条款|Terms|利用規約|이용 약관',
-  comments: '评论与评分|Notes & ratings|コメントと評価|메모 및 평점',
   copyright: '版权与素材|Credits|権利と素材|저작권 및 자료',
   accessibility: '无障碍|Accessibility|アクセシビリティ|접근성',
   colophon: '制作说明|Making of|制作について|제작 과정',

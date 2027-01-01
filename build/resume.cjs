@@ -12,7 +12,7 @@ const { chromium } = require('playwright'),
       });
       await p.emulateMedia({ media: 'print' });
       await p.goto('http://127.0.0.1:8197/resume/?lang=' + language);
-      await p.waitForSelector('#print', { state: 'attached' });
+      await p.waitForSelector('.profile img', { state: 'attached' });
       await p.evaluate(
         async ([en, list]) => {
           const l = (zh, eng) => (en ? eng : zh);

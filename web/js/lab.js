@@ -7,6 +7,14 @@ const TAU = Math.PI * 2;
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const empty = () => {};
 const delta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+/* Camera orbit around the prop: fixed left/right azimuth, continuous vertical
+   sphere. The base pose keeps the original three-quarter view. */
+const CAM_AZ = Math.atan2(-0.737, 3.19);
+const CAM_H = Math.hypot(0.737, 3.19);
+const CAM_R = Math.hypot(CAM_H, 1.23);
+const CAM_E0 = Math.atan2(1.23, CAM_H);
+const CAM_AXIS = new T.Vector3(Math.cos(CAM_AZ), 0, -Math.sin(CAM_AZ));
+const CAM_UP = new T.Vector3(0, 1, 0);
 const rest = (id) =>
   id === 1 ? 0.03 : id === 3 ? -0.16 : id === 9 ? -1.1 : id === 16 ? -0.69 : id === 18 ? -0.46 : -0.5;
 
@@ -75,7 +83,8 @@ export function createLab(
     size = 1,
     moving = false;
   const cache = new Map(),
-    pending = new Map();
+    pending = new Map(),
+    warmed = new Set();
   let slide = null;
   const SLIDE_TIME = 0.26,
     SLIDE_TRAVEL = 2.65;
@@ -106,7 +115,14 @@ export function createLab(
     size *= Math.min(1, (1.43 * camera.aspect) / (Math.max(dims.x, dims.z) * size));
     current.root.scale.setScalar(size);
     const center = 0.065 + 0.51 * dims.y * size;
-    camera.position.set(-0.737, center + 1.23 + pitch, 3.19);
+    const elevation = CAM_E0 + pitch;
+    const flat = Math.cos(elevation) * CAM_R;
+    camera.position.set(
+      Math.sin(CAM_AZ) * flat,
+      center + Math.sin(elevation) * CAM_R,
+      Math.cos(CAM_AZ) * flat,
+    );
+    camera.up.copy(CAM_UP).applyAxisAngle(CAM_AXIS, pitch);
     camera.lookAt(0, center, 0);
     camera.updateProjectionMatrix();
   }
@@ -203,7 +219,7 @@ export function createLab(
     if (cache.has(item.id)) return Promise.resolve(cache.get(item.id));
     if (pending.has(item.id)) return pending.get(item.id);
     const job = (async () => {
-      const gltf = await loadGLB(item.model + '?v=20');
+      const gltf = await loadGLB(item.model + '?v=21');
       const model = gltf.scene,
         id = Number(item.id);
       const root = new T.Group(),
@@ -241,7 +257,10 @@ export function createLab(
         effects = attachEffects(offset, id, low);
       const rig = { id, item, root, motion, dims, shadow, crumbs, effects, ...mech };
       if (destroyed) release(rig);
-      else cache.set(item.id, rig);
+      else {
+        cache.set(item.id, rig);
+        queueWarm(rig);
+      }
       return rig;
     })();
     pending.set(item.id, job);
@@ -250,6 +269,27 @@ export function createLab(
       .finally(() => pending.delete(item.id))
       .catch(() => {});
     return job;
+  }
+  /* Pre-compile the neighbouring props during idle time. Otherwise the first
+     frame of a slide may have to compile a new shader and visibly hitch. */
+  function warmRig(rig) {
+    if (destroyed || !shown || document.hidden || rig === current || warmed.has(rig.id)) return;
+    if (rig.root.parent === scene) return;
+    rig.root.position.set(0, 0.023, 0);
+    rig.root.visible = true;
+    scene.add(rig.root);
+    try {
+      renderer.compile(scene, camera);
+      warmed.add(rig.id);
+    } catch {}
+    if (rig.root.parent === scene) scene.remove(rig.root);
+    rig.root.visible = false;
+  }
+  function queueWarm(rig) {
+    if (destroyed || warmed.has(rig.id)) return;
+    const run = () => warmRig(rig);
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1400 });
+    else setTimeout(run, 180);
   }
   function preload(items) {
     if (destroyed || !Array.isArray(items)) return;
@@ -345,8 +385,8 @@ export function createLab(
     drag.dist = Math.max(drag.dist, Math.abs(dx) + Math.abs(dy));
     if (drag.dist < 5) return;
     target = drag.yaw + (dx * TAU) / Math.max(280, host.clientWidth);
-    /* 可以一直拖到桌面以下，看到道具底部；向上也能俯视。 */
-    pitchTarget = clamp(drag.pitch + dy * 0.008, -2.3, 1.05);
+    /* 垂直方向也是完整球面轨道：可以正对顶部，也可以正对底部。 */
+    pitchTarget = clamp(drag.pitch + dy * 0.008, -Math.PI, Math.PI);
     frame();
   }
   function end(e) {
@@ -388,6 +428,9 @@ export function createLab(
   return {
     select,
     preload,
+    has(id) {
+      return cache.has(id);
+    },
     play,
     reset,
     setAuto(v) {
@@ -408,6 +451,7 @@ export function createLab(
       events.forEach(([node, event, fn]) => node.removeEventListener(event, fn));
       for (const rig of cache.values()) release(rig);
       cache.clear();
+      warmed.clear();
       current = null;
       slide = null;
       lights.key.shadow.dispose();

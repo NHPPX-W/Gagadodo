@@ -61,7 +61,7 @@ def verify():
     require(all(x not in home for x in ['吴锦源','Ryan Wu','<dialog','id="shelf"']),'检查首页隐私与展示方式')
     require('data-persona="wu"' in home,'检查首屏角色')
     require('BV19Wan6FENo' in keys,'检查求职案例入口')
-    for path in ['resume/index.html','js/profile.v20.js','js/person.v20.js']:
+    for path in ['resume/index.html','js/profile.v21.js','js/person.v21.js']:
         require(not re.search(r'预计|expected graduation|anticipated graduation',(WEB/path).read_text(),re.I),path+' 需核对在读表述')
     for f in ['gu.mp3','ga.mp3','guga.mp3','ui.wav']:local('/audio/fx/'+f)
     for asset in re.findall(r"^  '(/[^']*)',", (WEB/'sw.js').read_text(), re.M):local(asset)
@@ -79,7 +79,7 @@ def bump():
         crc=zlib.crc32(f.relative_to(WEB).as_posix().encode(),crc)
         crc=zlib.crc32(f.read_bytes(),crc)
     s=sw.read_text(encoding='utf-8')
-    version='v20-%08x'%crc
+    version='v21-%08x'%crc
     new,n=re.subn(r"const VERSION = '[^']*'", "const VERSION = '"+version+"'",s,count=1)
     require(n==1,'检查 sw.js 版本字段')
     if s!=new:sw.write_text(new,encoding='utf-8')
@@ -105,7 +105,7 @@ def main():
     require(not archive.exists(),'该路径已有文件，请指定新文件名')
     archive.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(archive,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-        for f,rel in files():z.write(f,'Gagadodo-v20/'+rel.as_posix())
+        for f,rel in files():z.write(f,'Gagadodo-v21/'+rel.as_posix())
     with zipfile.ZipFile(archive,'r') as z:
         require(z.testzip() is None,'压缩包自检失败')
         print(version,len(z.namelist()),'files',archive,archive.stat().st_size,'bytes')

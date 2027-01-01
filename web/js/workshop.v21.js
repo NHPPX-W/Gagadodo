@@ -13,7 +13,6 @@ import {
   close,
   nameOf,
   notice,
-  copy,
   motion,
   read,
   save,
@@ -52,7 +51,7 @@ export function createWorkshop(items, videos, openFilm, requested) {
   const item = () => items[index];
   const demoText = () => (lang === 'zh' ? item().action : item().actionEn);
   $('#labHint').textContent = txt(
-    '拖动道具可 360° 旋转，向上拖能看到底部；点道具或「试机」按钮演示。左右切换下一件，上一件同理。|Drag to rotate 360°; drag up to see the underside. Tap the prop or “Try it” to play. Use the arrows to slide between inventions.|ドラッグで360°回転、上へドラッグすると裏側が見えます。タップまたは「試す」で再生。左右の矢印で前後の発明へ切り替え。|드래그해 360° 회전하고 위로 끌면 밑면이 보입니다. 탭하거나 ‘실행’으로 재생하세요. 좌우 화살표로 앞뒤 발명을 전환합니다.',
+    '拖动道具可 360° 自由旋转，上下能正对顶部与底部；点编号跳转或左右滑动切换，点道具或「试机」按钮演示。|Drag for a free 360° orbit — vertical tilt can face the top and underside directly. Tap a number to jump or swipe left/right; tap the prop or “Try it” to play.|ドラッグで360°自由に回転。上下は真上・真下まで向けられ、番号を押すか左右スワイプで切り替え、タップか「試す」で再生します。|드래그해 360° 자유롭게 회전하고 위아래로 위·아래를 정면으로 볼 수 있습니다. 번호를 누르거나 좌우로 밀어 전환하고, 탭하거나 ‘실행’으로 재생합니다.',
   );
   let waitShown = false;
   function thinking(on) {
@@ -129,24 +128,36 @@ export function createWorkshop(items, videos, openFilm, requested) {
     view?.destroy();
     view = null;
     ready = playing = spinning = pending = false;
+    poster.alt = nameOf(item());
+    poster.src = item().scene;
     state();
     if (fail) fallback();
     if (retryLight) playStill();
   }
   function prefetch() {
     if (!view?.preload || !visible || !navigator.onLine) return;
-    const n = items.length;
-    if (n < 2) return;
-    view.preload([items[(index + 1) % n], items[(index - 1 + n) % n]]);
+    const run = () => {
+      if (!visible || !view?.preload) return;
+      const n = items.length;
+      if (n < 2) return;
+      const next = [];
+      for (const d of [1, -1, 2, -2]) {
+        const item = items[(index + d + n * 2) % n];
+        if (item && !next.some((x) => x.id === item.id)) next.push(item);
+      }
+      view.preload(next);
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 900 });
+    else setTimeout(run, 120);
   }
-  function start(dir = 1) {
+  function start(dir = 1, force = false) {
     stopStill();
     if (loading) return loading;
-    if (ready) return Promise.resolve(view);
+    if (ready && !force) return Promise.resolve(view);
     const current = ++revision;
     loading = (async () => {
       try {
-        const { createLab } = await import('./lab.js');
+        const { createLab } = await import('./lab.js?v=21');
         if (current !== revision) return;
         view ??= createLab($('#labCanvas'), {
           low,
@@ -233,19 +244,30 @@ export function createWorkshop(items, videos, openFilm, requested) {
       '<button class="smallbtn" id="allViews">' +
       icon('views') +
       views +
-      '</button><button class="round" id="linkLab" aria-label="' +
-      txt('复制链接|Copy link|リンクをコピー|링크 복사') +
-      '">' +
-      icon('link') +
       '</button></div>';
     if (vid) $('#related').onclick = () => openFilm(vid.id);
-    $('#linkLab').onclick = () => copy(location.origin + '/?lab=' + i.id + '#inventions');
     $('#allViews').onclick = () =>
       expand(
         nameOf(i) + ' · ' + views,
         '<img src="' + esc(i.views) + '" alt="' + esc(views) + '">',
         'views',
       );
+    const quote = lang === 'zh' ? i.quote : i.quoteEn;
+    $('#labStory').innerHTML = quote
+      ? '<div class="gugaSpeak"><span class="gugaMark" aria-hidden="true"><img src="/media/characters/guga-icon.webp" alt=""></span><div class="gugaWords"><small>' +
+        txt('咕嘎说|Guga says|グガのひとこと|구가의 한마디') +
+        '</small><blockquote>“' +
+        esc(quote) +
+        '”</blockquote></div>' +
+        (i.inventedAt
+          ? '<span class="inventedAt"><small>' +
+            txt('发明时间|Invented|発明日|발명 시점') +
+            '</small><b>' +
+            esc(i.inventedAt.replaceAll('-', '.')) +
+            '</b></span>'
+          : '') +
+        '</div>'
+      : '';
   }
   function change(n, init = false, dir = 0) {
     stopStill();
@@ -254,7 +276,7 @@ export function createWorkshop(items, videos, openFilm, requested) {
     index = (n + items.length) % items.length;
     if (!dir) dir = index === oldIndex ? 1 : index > oldIndex ? 1 : -1;
     const i = item();
-    if (visible || !init || location.hash === '#inventions') poster.src = i.scene;
+    if (!view && (visible || !init || location.hash === '#inventions')) poster.src = i.scene;
     poster.alt = nameOf(i);
     showInfo();
     if (!init) {
@@ -266,7 +288,7 @@ export function createWorkshop(items, videos, openFilm, requested) {
         ];
         const opts = { duration: 250, easing: 'cubic-bezier(.22,1,.36,1)' };
         info.animate(anim, opts);
-        poster.animate(anim, opts);
+        if (!view) poster.animate(anim, opts);
       }
     }
     $$('[data-pick]').forEach((b) => {
@@ -277,9 +299,11 @@ export function createWorkshop(items, videos, openFilm, requested) {
     cues.reset();
     revision++;
     loading = null;
-    ready = playing = pending = false;
+    const hadView = !!view;
+    ready = hadView && !!view.has?.(i.id);
+    playing = pending = false;
     state();
-    if (view || (visible && !paused && !failed3D && !low && navigator.onLine)) start(dir);
+    if (view || (visible && !paused && !failed3D && !low && navigator.onLine)) start(dir, hadView);
   }
   function go(id) {
     const n = items.findIndex((i) => i.id === id);
@@ -289,19 +313,18 @@ export function createWorkshop(items, videos, openFilm, requested) {
   $('#invCount').textContent = items.length;
   rail.innerHTML = items
     .map(
-      (i) =>
+      (i, n) =>
         '<button data-pick="' +
         i.id +
         '" title="' +
         esc(nameOf(i)) +
-        '"><img loading="lazy" data-src="' +
-        esc(i.poster) +
-        '" alt="' +
+        '" aria-label="' +
+        String(n + 1).padStart(2, '0') +
+        ' · ' +
         esc(nameOf(i)) +
         '">' +
-        '<span>' +
-        esc(nameOf(i)) +
-        '</span></button>',
+        String(n + 1).padStart(2, '0') +
+        '</button>',
     )
     .join('');
   rail.onclick = (e) => {
@@ -336,8 +359,6 @@ export function createWorkshop(items, videos, openFilm, requested) {
   };
   window.addEventListener('pointerup', endSwipe, { passive: true });
   window.addEventListener('pointercancel', () => (swipe = null), { passive: true });
-  $('#prev').onclick = () => move(-1);
-  $('#next').onclick = () => move(1);
   document.addEventListener('keydown', (e) => {
     if (
       !visible ||
@@ -484,11 +505,11 @@ export function createWorkshop(items, videos, openFilm, requested) {
     refresh() {
       showInfo();
       poster.alt = nameOf(item());
+      if (!view) poster.src = item().scene;
       state();
       $$('[data-pick]').forEach((b, n) => {
         b.title = nameOf(items[n]);
-        b.firstChild.alt = b.title;
-        b.lastChild.textContent = b.title;
+        b.setAttribute('aria-label', String(n + 1).padStart(2, '0') + ' · ' + b.title);
       });
     },
   };
