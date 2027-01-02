@@ -1,0 +1,215 @@
+/* v23 — 手机板块吸附与滑动手感、站内覆盖导航、作品每页 4 条与移动端布局优化 */
+
+/* ========== 1. 站内二级页面覆盖层：返回时不重载主页面 ========== */
+html.frame-open,
+html.frame-restoring {
+  scroll-snap-type: none !important;
+  scroll-behavior: auto !important;
+}
+#siteFrameLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: #0d1528;
+}
+.siteFrameShell {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  animation: siteFrameIn 0.18s ease-out both;
+}
+@keyframes siteFrameIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.siteFrameBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: calc(56px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) clamp(12px, 2.6vw, 26px) 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 8px 24px -22px #1c2a5a88;
+}
+.siteFrameBack {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 14px 0 8px;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1;
+}
+.siteFrameBack:hover {
+  background: color-mix(in srgb, var(--blue) 12%, var(--wash));
+  color: var(--blue);
+}
+.siteFrameBack svg {
+  width: 20px;
+  height: 20px;
+}
+#siteFrameTitle {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.siteFrameBody {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+#siteFrame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+#siteFrameLoading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+}
+
+/* ========== 2. 手机：板块边界吸附、页面自然滚动、没有嵌套滚动陷阱 ========== */
+@media (max-width: 940px) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+  #about,
+  #works,
+  #inventions {
+    scroll-snap-align: start;
+  }
+  /* 手机上说明和留言都交给页面滚动；不再把它们做成会吞掉纵向手势的内层滚动区。
+     桌面仍保留工作台说明区的独立滚动作为矮窗口兜底。 */
+  #inventions #info,
+  .wallNotes {
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+  #inventions #info {
+    touch-action: auto;
+  }
+  .wallNotes {
+    padding-bottom: 4px;
+  }
+  /* 3D 画布在触屏默认只接管横向与点击；纵向滑动交给页面翻板块。
+     需要正对顶部 / 底部时点「上下看」，临时切回全向拖动。 */
+  #labCanvas canvas {
+    touch-action: pan-y !important;
+  }
+  #inventions .viewport {
+    touch-action: pan-y;
+  }
+  #inventions .viewport.tilt-mode {
+    touch-action: none;
+  }
+  #inventions .viewport.tilt-mode #labCanvas canvas {
+    touch-action: none !important;
+  }
+  #tiltMode {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 7;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 11px;
+    border: 1px solid #ffffff3d;
+    border-radius: 999px;
+    background: #101931e0;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 750;
+    line-height: 1;
+    box-shadow: 0 7px 20px #0710224d;
+    backdrop-filter: blur(6px);
+  }
+  #inventions .viewport.isReady #tiltMode {
+    display: inline-flex;
+  }
+  #tiltMode[aria-pressed='true'] {
+    border-color: transparent;
+    background: #2f29b8;
+    color: #fff;
+  }
+}
+
+/* 手机覆盖导航更紧凑，并避开刘海 / 底部安全区。 */
+@media (max-width: 740px) {
+  .siteFrameBar {
+    min-height: calc(52px + env(safe-area-inset-top, 0px));
+    gap: 8px;
+    padding: env(safe-area-inset-top, 0px) 10px 0;
+  }
+  .siteFrameBack {
+    min-height: 36px;
+    padding: 0 12px 0 7px;
+    font-size: 12.5px;
+  }
+  #siteFrameTitle {
+    font-size: 14px;
+  }
+  #siteFrameLayer {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* 手机作品列表的翻页按钮保持容易点中的尺寸。 */
+@media (max-width: 940px) {
+  #works #pages {
+    gap: 4px;
+  }
+  #works #pages button {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* 手机板块吸附不强行拦住需要完整阅读的长板块：只在靠近边界时吸附。 */
+@media (max-width: 940px) and (prefers-reduced-motion: reduce) {
+  html {
+    scroll-snap-type: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .siteFrameShell {
+    animation: none;
+  }
+}

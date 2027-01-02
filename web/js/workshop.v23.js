@@ -26,7 +26,8 @@ export function createWorkshop(items, videos, openFilm, requested) {
     auto = $('#auto'),
     demo = $('#try'),
     search = $('#inventSearch'),
-    poster = $('#studio');
+    poster = $('#studio'),
+    tilt = $('#tiltMode');
   let chosen = requested || new URLSearchParams(location.search).get('lab') || items.at(-1).id;
   let index = Math.max(
       0,
@@ -51,7 +52,7 @@ export function createWorkshop(items, videos, openFilm, requested) {
   const item = () => items[index];
   const demoText = () => (lang === 'zh' ? item().action : item().actionEn);
   $('#labHint').textContent = txt(
-    '拖动道具可 360° 自由旋转，上下能正对顶部与底部；点编号跳转或左右滑动切换，点道具或「试机」按钮演示。|Drag for a free 360° orbit — vertical tilt can face the top and underside directly. Tap a number to jump or swipe left/right; tap the prop or “Try it” to play.|ドラッグで360°自由に回転。上下は真上・真下まで向けられ、番号を押すか左右スワイプで切り替え、タップか「試す」で再生します。|드래그해 360° 자유롭게 회전하고 위아래로 위·아래를 정면으로 볼 수 있습니다. 번호를 누르거나 좌우로 밀어 전환하고, 탭하거나 ‘실행’으로 재생합니다.',
+    '拖动旋转；手机上滑翻页，点「上下看」可上下转动。编号、箭头或左右滑动切换，点道具或「试机」演示。|Drag to rotate. On phones, swipe to scroll; tap Tilt for the top and underside. Use numbers, arrows or a left/right swipe to switch; tap the prop or “Try it” to play.|ドラッグで回転。スマホは上下スワイプで移動、「上下」で上と裏を見る。番号・矢印・左右スワイプで切替、タップか「試す」で再生。|드래그해 회전. 휴대폰은 위아래로 밀어 이동, ‘위아래’로 위·아래 보기. 번호·화살표·좌우 스와이프로 전환, 탭하거나 ‘실행’으로 재생.',
   );
   let waitShown = false;
   function thinking(on) {
@@ -87,6 +88,8 @@ export function createWorkshop(items, videos, openFilm, requested) {
       '</span>';
     auto.setAttribute('aria-pressed', spinning);
     screen.classList.toggle('isReady', ready);
+    if (!ready) screen.classList.remove('tilt-mode');
+    tilt?.setAttribute('aria-pressed', String(ready && screen.classList.contains('tilt-mode')));
   }
   // The rendered still also supports the timed captions and sound on devices without WebGL.
   let timer = 0,
@@ -159,7 +162,7 @@ export function createWorkshop(items, videos, openFilm, requested) {
     const current = ++revision;
     loading = (async () => {
       try {
-        const { createLab } = await import('./lab.js?v=22');
+        const { createLab } = await import('./lab.js?v=23');
         if (current !== revision) return;
         view ??= createLab($('#labCanvas'), {
           low,
@@ -349,7 +352,11 @@ export function createWorkshop(items, videos, openFilm, requested) {
   info.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.button !== 0 || e.target.closest('button,a,input,select,textarea')) {
+      if (
+        e.pointerType === 'touch' ||
+        e.button !== 0 ||
+        e.target.closest('button,a,input,select,textarea')
+      ) {
         swipe = null;
         return;
       }
@@ -367,6 +374,37 @@ export function createWorkshop(items, videos, openFilm, requested) {
   };
   window.addEventListener('pointerup', endSwipe, { passive: true });
   window.addEventListener('pointercancel', () => (swipe = null), { passive: true });
+  /* iOS Safari 上触屏指针可能被系统手势取消，另用 touch 事件作为可靠兜底。 */
+  let touchSwipe = null;
+  info.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1 || e.target.closest('button,a,input,select,textarea')) {
+        touchSwipe = null;
+        return;
+      }
+      const t = e.touches[0];
+      touchSwipe = { x: t.clientX, y: t.clientY };
+    },
+    { passive: true },
+  );
+  info.addEventListener(
+    'touchend',
+    (e) => {
+      if (!touchSwipe || !e.changedTouches.length) {
+        touchSwipe = null;
+        return;
+      }
+      const t = e.changedTouches[0],
+        dx = t.clientX - touchSwipe.x,
+        dy = t.clientY - touchSwipe.y;
+      touchSwipe = null;
+      if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      move(dx < 0 ? 1 : -1);
+    },
+    { passive: true },
+  );
+  info.addEventListener('touchcancel', () => (touchSwipe = null), { passive: true });
   document.addEventListener('keydown', (e) => {
     if (
       !visible ||
@@ -394,6 +432,11 @@ export function createWorkshop(items, videos, openFilm, requested) {
   };
   screen.querySelector('#labCanvas').onclick = () => {
     if (!ready && !loading) demo.click();
+  };
+  tilt.onclick = () => {
+    if (!ready) return;
+    const on = screen.classList.toggle('tilt-mode');
+    tilt.setAttribute('aria-pressed', String(on));
   };
   demo.onclick = () => {
     if (!ready && !loading && (paused || failed3D || !navigator.onLine)) {
@@ -502,6 +545,7 @@ export function createWorkshop(items, videos, openFilm, requested) {
     );
   });
   window.addEventListener('readeropen', stopAll);
+  window.addEventListener('frameopen', stopAll);
   window.addEventListener('pageshow', () => view?.setVisible(visible));
   window.addEventListener('pagehide', () => {
     stopAll();

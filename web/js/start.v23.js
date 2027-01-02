@@ -1,9 +1,10 @@
 import { setupPage, loadedNote } from './core.js';
-import { player, sky, burst, decor } from './ambience.v22.js';
-import { portfolio } from './profile.v22.js';
-import { people, identity } from './person.v22.js';
+import { player, sky, burst, decor } from './ambience.v23.js';
+import { portfolio } from './profile.v23.js';
+import { people, identity } from './person.v23.js';
 import { effects, say, stop } from './audio.js';
-import { mountWall } from './board.v22.js';
+import { mountWall } from './board.v23.js';
+import { initSiteFrame } from './frame.v23.js';
 import {
   $,
   $$,
@@ -84,6 +85,8 @@ const labels = {
   workshop: '发明档案馆|Invention lab|発明ラボ|발명 연구실',
   index: '图鉴|Catalog|図鑑|도감',
   try: '试机|Try it|試す|실행',
+  tiltMode: '上下看|Tilt|上下|위아래',
+  tiltHint: '点按后上下拖动，可查看顶部与底部|Tap, then drag vertically to see the top and underside|タップしてから上下にドラッグすると、上と裏を見られます|탭한 뒤 위아래로 드래그해 위와 아래를 보세요',
   prev: '上一件发明|Previous invention|前の発明|이전 발명',
   next: '下一件发明|Next invention|次の発明|다음 발명',
   labIdle:
@@ -100,6 +103,7 @@ const labels = {
 };
 translate(labels);
 setLanguage();
+initSiteFrame();
 mountWall();
 try {
   if (sessionStorage.getItem('gagadodo-keep-panel')) history.scrollRestoration = 'manual';
@@ -375,7 +379,7 @@ async function activate(gesture) {
   pendingWho = target;
   busy = (async () => {
     try {
-      const { createActor } = await import('./actor.js?v=22');
+      const { createActor } = await import('./actor.js?v=23');
       if (token !== serial) return;
       hero ??= createActor($('#model'), low, () => drop(true));
       hero.visible(visible && $('#reader').hidden);
@@ -971,10 +975,12 @@ function innerScroll(el, dy) {
 }
 function panelLocked(target) {
   return (
-    !panelMode.matches ||
     document.documentElement.classList.contains('readingPanel') ||
+    document.documentElement.classList.contains('frame-open') ||
     $('#about').classList.contains('inspecting') ||
-    (target && target.closest && target.closest('input,select,textarea,[contenteditable]'))
+    (target &&
+      target.closest &&
+      target.closest('input,select,textarea,[contenteditable],#labCanvas canvas,#tiltMode'))
   );
 }
 let wheelAcc = 0,
@@ -1055,6 +1061,8 @@ window.addEventListener('pageshow', () => {
 window.addEventListener('pagehide', () => hero?.visible(false));
 addEventListener('readeropen', () => hero?.visible(false));
 addEventListener('readerclose', () => hero?.visible(visible));
+addEventListener('frameopen', () => hero?.visible(false));
+addEventListener('frameclose', () => hero?.visible(visible && $('#reader').hidden));
 let lab,
   archive,
   items = [],
@@ -1092,7 +1100,7 @@ async function films() {
   try {
     const [v, lib, notes] = await Promise.all([
       get('/data/videos.json'),
-    filmTries++ ? import('./archive.v22.js?r=' + filmTries) : import('./archive.v22.js'),
+    filmTries++ ? import('./archive.v23.js?r=' + filmTries) : import('./archive.v23.js'),
       get('/data/film-notes.json').catch(() => ({})),
     ]);
     videos.splice(0, videos.length, ...v);
@@ -1118,7 +1126,7 @@ async function workshop() {
   try {
     const [i, shop] = await Promise.all([
       get('/data/inventions.json'),
-      labTries++ ? import('./workshop.v22.js?r=' + labTries) : import('./workshop.v22.js'),
+      labTries++ ? import('./workshop.v23.js?r=' + labTries) : import('./workshop.v23.js'),
     ]);
     items.splice(0, items.length, ...i);
     people.guga.stats[2][0] = String(items.length);

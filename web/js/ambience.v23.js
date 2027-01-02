@@ -263,7 +263,13 @@ export function sky() {
   ]);
   function frame(time) {
     raf = 0;
-    if (!inView || document.hidden || document.documentElement.classList.contains('readingPanel')) return;
+    if (
+      !inView ||
+      document.hidden ||
+      document.documentElement.classList.contains('readingPanel') ||
+      document.documentElement.classList.contains('frame-open')
+    )
+      return;
     if (!motion.matches) raf = requestAnimationFrame(frame);
     if (time && time - then < (low ? 70 : 35)) return;
     then = time || 0;
@@ -327,6 +333,7 @@ export function sky() {
     );
   addEventListener('palette', redraw);
   addEventListener('readerclose', redraw);
+  addEventListener('frameclose', redraw);
   document.addEventListener('visibilitychange', redraw);
   motion.addEventListener?.('change', redraw);
 }

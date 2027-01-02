@@ -89,11 +89,12 @@ export function createLibrary(videos, items, openLab, notes = {}) {
     mode = 'all',
     reverse = false,
     filtered = [],
-    viewId = '';
+    viewId = '',
+    pageCount = 1;
   /* 桌面：每个板块一屏，作品固定两排。列数按可用高度挑选（尽量保留大卡片），
      让两排刚好完整显示；每页条数 = 列数 × 2。 */
   const wide = matchMedia('(min-width: 941px)');
-  let pageSize = 12,
+  let pageSize = wide.matches ? 12 : 4,
     refitting = false,
     columns = 0;
   function fitPage() {
@@ -102,8 +103,8 @@ export function createLibrary(videos, items, openLab, notes = {}) {
         columns = 0;
         list.style.removeProperty('grid-template-columns');
       }
-      if (pageSize !== 12) {
-        pageSize = 12;
+      if (pageSize !== 4) {
+        pageSize = 4;
         return true;
       }
       return false;
@@ -203,6 +204,7 @@ export function createLibrary(videos, items, openLab, notes = {}) {
     });
 
     const total = Math.ceil(filtered.length / pageSize);
+    pageCount = total;
     page = Math.min(Math.max(1, total), page);
     $('#videoCount').textContent = filtered.length;
     $$('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.filter === mode));
@@ -525,6 +527,47 @@ export function createLibrary(videos, items, openLab, notes = {}) {
       works.scrollIntoView({ block: 'start' });
     $('#pages [aria-current]')?.focus({ preventScroll: true });
   };
+  function goPage(delta) {
+    const next = page + delta;
+    if (next < 1 || next > pageCount) return;
+    page = next;
+    update();
+    const works = $('#works'),
+      bar = $('#top')?.offsetHeight || 0;
+    if (Math.abs(works.getBoundingClientRect().top - bar) > 2)
+      works.scrollIntoView({ block: 'start' });
+  }
+  /* 手机上在作品封面上左右滑动即可翻到下一页，每页 4 条。 */
+  let pageSwipe = null;
+  list.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1) {
+        pageSwipe = null;
+        return;
+      }
+      const t = e.touches[0];
+      pageSwipe = { x: t.clientX, y: t.clientY };
+    },
+    { passive: true },
+  );
+  list.addEventListener(
+    'touchend',
+    (e) => {
+      if (!pageSwipe || !e.changedTouches.length) {
+        pageSwipe = null;
+        return;
+      }
+      const t = e.changedTouches[0],
+        dx = t.clientX - pageSwipe.x,
+        dy = t.clientY - pageSwipe.y;
+      pageSwipe = null;
+      if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+      goPage(dx < 0 ? 1 : -1);
+    },
+    { passive: true },
+  );
+  list.addEventListener('touchcancel', () => (pageSwipe = null), { passive: true });
   $('#shuffle').onclick = () => {
     if (!filtered.length)
       return notice(
